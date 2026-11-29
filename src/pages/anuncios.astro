@@ -1,0 +1,1317 @@
+---
+import { ClientRouter } from "astro:transitions";
+import LeagueNav from "../components/LeagueNav.astro";
+
+import {
+  anuncios,
+  type AnnouncementCategory,
+} from "../data/anuncios";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+const categories: Record<
+  AnnouncementCategory,
+  { label: string; color: string }
+> = {
+  reglamento: {
+    label: "Reglamento",
+    color: "#d7bd36",
+  },
+  actualizacion: {
+    label: "Actualización",
+    color: "#b5cb89",
+  },
+  evento: {
+    label: "Evento",
+    color: "#9bbbd8",
+  },
+  comunicado: {
+    label: "Comunicado",
+    color: "#b5b49a",
+  },
+  resultados: {
+    label: "Resultados",
+    color: "#d3ad83",
+  },
+};
+
+const sortedAnnouncements = [...anuncios].sort((a, b) => {
+  const pinnedDifference =
+    Number(Boolean(b.pinned)) -
+    Number(Boolean(a.pinned));
+
+  if (pinnedDifference !== 0) {
+    return pinnedDifference;
+  }
+
+  return b.date.localeCompare(a.date);
+});
+
+function formatDate(date: string) {
+  return new Intl.DateTimeFormat("es-PE", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+}
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1"
+    />
+
+    <meta name="theme-color" content="#14160e" />
+
+    <meta
+      name="description"
+      content="Noticias, comunicados y novedades oficiales de La Liga del Lefsito."
+    />
+
+    <title>Anuncios | La Liga del Lefsito</title>
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href={`${base}/favicon.svg`}
+    />
+
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+  </head>
+
+  <body>
+
+    <!-- ATMÓSFERA -->
+
+    <div
+      class="background"
+      aria-hidden="true"
+      transition:persist="league-background"
+    ></div>
+
+    <div
+      class="grain"
+      aria-hidden="true"
+      transition:persist="league-grain"
+    ></div>
+
+    <div
+      class="vignette"
+      aria-hidden="true"
+      transition:persist="league-vignette"
+    ></div>
+
+    <main class="shell">
+
+      <!-- NAVEGACIÓN -->
+
+      <LeagueNav active="anuncios" />
+
+      <!-- PORTADA -->
+
+      <header
+        class="hero-banner"
+        transition:name="league-hero"
+      >
+        <h1 class="sr-only">
+          Anuncios de la Liga
+        </h1>
+
+        <img
+          src={`${base}/images/reportero.png`}
+          alt="Anuncios de la Liga del Lefsito"
+          class="hero-image"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </header>
+
+      <!-- TABLÓN DE ANUNCIOS -->
+
+      <section
+        class="announcement-board"
+        aria-labelledby="announcements-title"
+      >
+
+        <!-- ENCABEZADO -->
+
+        <div class="board-heading">
+
+          <div class="board-title">
+
+            <span class="board-kicker">
+              <span class="indicator"></span>
+              COMMUNITY UPDATES
+            </span>
+
+            <h2 id="announcements-title">
+              COMUNICADOS
+            </h2>
+
+            <p class="board-description">
+              Noticias, novedades y actualizaciones de la liga
+            </p>
+
+          </div>
+
+          <div class="board-status">
+
+            <span class="status-dot"></span>
+
+            <div class="status-copy">
+              <strong>CANAL OFICIAL</strong>
+
+              <span>
+                {anuncios.length}
+                {anuncios.length === 1
+                  ? " PUBLICACIÓN"
+                  : " PUBLICACIONES"}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- PUBLICACIONES -->
+
+        <div class="announcement-list">
+
+          {sortedAnnouncements.map((announcement) => (
+            <article
+              id={announcement.id}
+              class:list={[
+                "announcement",
+                {
+                  featured: announcement.featured,
+                },
+              ]}
+              style={`--category-color: ${
+                categories[announcement.category].color
+              }`}
+            >
+
+              <!-- METADATOS -->
+
+              <div class="announcement-meta">
+
+                <div class="announcement-tags">
+
+                  <span class="category-tag">
+                    <span class="category-dot"></span>
+
+                    {categories[announcement.category].label}
+                  </span>
+
+                  {announcement.pinned && (
+                    <span class="pinned-tag">
+
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m12 17-5 5M9 14l5-5M16 3l5 5-4 2-3 5-1 4-8-8 4-1 5-3Z" />
+                      </svg>
+
+                      FIJADO
+
+                    </span>
+                  )}
+
+                  {announcement.featured && (
+                    <span class="featured-tag">
+                      IMPORTANTE
+                    </span>
+                  )}
+
+                </div>
+
+                <time
+                  class="announcement-date"
+                  datetime={announcement.date}
+                >
+                  {formatDate(announcement.date)}
+                </time>
+
+              </div>
+
+              <!-- TÍTULO Y RESUMEN -->
+
+              <h3 class="announcement-title">
+                {announcement.title}
+              </h3>
+
+              <p class="announcement-summary">
+                {announcement.summary}
+              </p>
+
+              <!-- IMAGEN OPCIONAL -->
+
+              {announcement.image && (
+                <div class="announcement-image-wrapper">
+
+                  <img
+                    src={`${base}/${announcement.image.replace(/^\/+/, "")}`}
+                    alt={announcement.title}
+                    class="announcement-image"
+                    loading="lazy"
+                    decoding="async"
+                  />
+
+                </div>
+              )}
+
+              <!-- CONTENIDO DESPLEGABLE -->
+
+              <details class="announcement-details">
+
+                <summary>
+
+                  <span class="read-label">
+                    <span class="read-open">
+                      Leer comunicado
+                    </span>
+
+                    <span class="read-close">
+                      Ocultar comunicado
+                    </span>
+                  </span>
+
+                  <svg
+                    class="chevron"
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+
+                </summary>
+
+                <div class="announcement-content">
+
+                  {announcement.content.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+
+                </div>
+
+              </details>
+
+              <!-- AUTOR -->
+
+              {announcement.author && (
+                <div class="announcement-author">
+
+                  <svg
+                    width="13"
+                    height="13"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="3" />
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                  </svg>
+
+                  {announcement.author}
+
+                </div>
+              )}
+
+            </article>
+          ))}
+
+          <!-- ESTADO VACÍO -->
+
+          {sortedAnnouncements.length === 0 && (
+            <div class="empty-state">
+
+              <svg
+                width="42"
+                height="42"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m3 11 16-6v14L3 13Z" />
+                <path d="M11 16v4a2 2 0 0 1-4 0l-1-6M22 9v6" />
+              </svg>
+
+              <h3>SIN COMUNICADOS</h3>
+
+              <p>
+                Las próximas novedades de la liga
+                aparecerán aquí.
+              </p>
+
+            </div>
+          )}
+
+        </div>
+
+        <!-- PIE DEL TABLÓN -->
+
+        <div class="board-footer">
+
+          <span class="board-footer-label">
+            <span class="footer-indicator"></span>
+            CANAL DE INFORMACIÓN DE LA LIGA
+          </span>
+
+          <span class="board-version">
+            LEFSITO NEWS // V.01
+          </span>
+
+        </div>
+
+      </section>
+
+      <!-- FOOTER -->
+
+      <footer class="footer">
+
+        <span class="footer-brand">
+          LA LIGA DEL LEFSITO
+          <b>//</b>
+          LEFT 4 DEAD 2
+        </span>
+
+        <span class="footer-community">
+          2026 · COMMUNITY LEAGUE
+        </span>
+
+      </footer>
+
+    </main>
+  </body>
+</html>
+
+<style is:global>
+
+  /* ========================================
+     VARIABLES
+     ======================================== */
+
+  :root {
+    --background: #14160e;
+    --surface: #1c2015;
+    --surface-alt: #22271a;
+    --border: #45482b;
+
+    --accent: #d7bd36;
+    --accent-light: #e8d36a;
+    --accent-muted: #b0a45d;
+
+    --text: #e6e4d2;
+    --muted: #aaa991;
+
+    --display-font: "Anton", Impact, sans-serif;
+    --heading-font: "Barlow Condensed", sans-serif;
+    --mono-font: "DM Mono", monospace;
+
+    font-family: Inter, sans-serif;
+    color: var(--text);
+    background: var(--background);
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    color-scheme: dark;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+  }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    isolation: isolate;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #15160c;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ========================================
+     ATMÓSFERA
+     ======================================== */
+
+  .background,
+  .grain,
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  .background {
+    background:
+      radial-gradient(
+        ellipse at 50% -15%,
+        #62572a 0%,
+        transparent 55%
+      ),
+      radial-gradient(
+        ellipse at 100% 30%,
+        #343b21 0%,
+        transparent 45%
+      ),
+      linear-gradient(
+        160deg,
+        #2d3020,
+        #1b1e13 45%,
+        #10130c 100%
+      );
+  }
+
+  .grain {
+    opacity: 0.16;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.55' filter='url(%23noise)'/%3E%3C/svg%3E");
+  }
+
+  .vignette {
+    background: radial-gradient(
+      ellipse at 50% 25%,
+      transparent 35%,
+      #0009 100%
+    );
+  }
+
+  /* ========================================
+     CONTENEDOR
+     ======================================== */
+
+  main.shell {
+    display: block;
+
+    width: calc(100% - 48px);
+    max-width: 1180px;
+    min-width: 0;
+
+    margin: 0 auto;
+    padding: 32px 0 0;
+  }
+
+  /* ========================================
+     HERO
+     ======================================== */
+
+  .shell > .hero-banner {
+    position: relative;
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    overflow: hidden;
+
+    background: #242619;
+
+    border: 1px solid #5c542e;
+    border-bottom: 0;
+
+    box-shadow: 0 18px 65px #0005;
+  }
+
+  .hero-banner > .hero-image {
+    display: block;
+
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+
+    object-fit: contain;
+  }
+
+  /* ========================================
+     TABLÓN DE ANUNCIOS
+     ======================================== */
+
+  .announcement-board {
+    position: relative;
+
+    width: 100%;
+    min-width: 0;
+
+    background: #191d13;
+
+    border: 1px solid var(--border);
+    border-top: 0;
+
+    box-shadow: 0 24px 70px #0005;
+  }
+
+  .board-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    padding: 24px 26px;
+
+    background: linear-gradient(
+      110deg,
+      #292c1b,
+      #1c2015 65%
+    );
+
+    border-bottom: 1px solid var(--border);
+  }
+
+  .board-title {
+    min-width: 0;
+  }
+
+  .board-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font: 500 10px var(--mono-font);
+    color: var(--accent-muted);
+
+    letter-spacing: 2.4px;
+    margin-bottom: 7px;
+  }
+
+  .indicator {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+
+    background: #b5cb89;
+    box-shadow: 0 0 9px #b5cb8950;
+  }
+
+  h2 {
+    margin: 0;
+
+    font: 800 39px/1 var(--heading-font);
+    letter-spacing: 1px;
+
+    color: var(--text);
+  }
+
+  .board-description {
+    margin: 7px 0 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* ESTADO DEL CANAL */
+
+  .board-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    padding: 10px 13px;
+
+    border: 1px solid #6e643944;
+    background: #d7bd3608;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+
+    background: #b5cb89;
+
+    box-shadow: 0 0 12px #b5cb8955;
+  }
+
+  .status-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .status-copy strong {
+    font: 800 16px/1 var(--heading-font);
+    letter-spacing: 0.7px;
+
+    color: #b5cb89;
+  }
+
+  .status-copy > span {
+    font: 8px var(--mono-font);
+    letter-spacing: 1.2px;
+
+    color: var(--muted);
+  }
+
+  /* ========================================
+     LISTA DE PUBLICACIONES
+     ======================================== */
+
+  .announcement-list {
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+    padding: 22px 26px;
+
+    background: #171b11;
+  }
+
+  .announcement {
+    position: relative;
+
+    min-width: 0;
+    padding: 24px 25px;
+
+    background: linear-gradient(
+      115deg,
+      #252a1b,
+      #1d2216 70%
+    );
+
+    border: 1px solid #3d442d;
+
+    transition:
+      background 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .announcement:hover {
+    border-color: #626b44;
+  }
+
+  .announcement.featured {
+    background: linear-gradient(
+      110deg,
+      #343a22,
+      #23291a 65%
+    );
+
+    border-color: #646e3c;
+  }
+
+  .announcement.featured::before {
+    content: "";
+    position: absolute;
+
+    top: 0;
+    bottom: 0;
+    left: 0;
+
+    width: 3px;
+
+    background: #b5cb89;
+    box-shadow: 0 0 10px #b5cb8930;
+  }
+
+  /* ========================================
+     METADATOS
+     ======================================== */
+
+  .announcement-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-bottom: 15px;
+  }
+
+  .announcement-tags {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 8px;
+  }
+
+  .category-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 5px 8px;
+
+    color: var(--category-color);
+
+    background: color-mix(
+      in srgb,
+      var(--category-color) 7%,
+      transparent
+    );
+
+    border: 1px solid color-mix(
+      in srgb,
+      var(--category-color) 30%,
+      transparent
+    );
+
+    font: 500 9px/1 var(--mono-font);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .category-dot {
+    width: 5px;
+    height: 5px;
+
+    background: var(--category-color);
+  }
+
+  .pinned-tag,
+  .featured-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+
+    font: 500 8px var(--mono-font);
+    letter-spacing: 0.7px;
+
+    color: #a8af91;
+  }
+
+  .featured-tag {
+    color: #b5cb89;
+  }
+
+  .announcement-date {
+    font: 10px var(--mono-font);
+
+    color: #a5a88e;
+
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ========================================
+     TÍTULO Y RESUMEN
+     ======================================== */
+
+  .announcement-title {
+    margin: 0;
+
+    font: 700 31px/1.15 var(--heading-font);
+    letter-spacing: 0.4px;
+
+    color: #e6e4d2;
+
+    overflow-wrap: anywhere;
+  }
+
+  .featured .announcement-title {
+    color: #d5e4b8;
+  }
+
+  .announcement-summary {
+    max-width: 850px;
+
+    margin: 11px 0 0;
+
+    font-size: 13px;
+    line-height: 1.8;
+
+    color: #b5b9a3;
+
+    overflow-wrap: anywhere;
+  }
+
+  /* ========================================
+     IMAGEN ADJUNTA
+     ======================================== */
+
+  .announcement-image-wrapper {
+    margin-top: 20px;
+
+    overflow: hidden;
+
+    background: #14160e;
+    border: 1px solid #ffffff12;
+  }
+
+  .announcement-image {
+    display: block;
+
+    width: 100%;
+    height: auto;
+    max-height: 650px;
+
+    object-fit: contain;
+  }
+
+  /* ========================================
+     COMUNICADO DESPLEGABLE
+     ======================================== */
+
+  .announcement-details {
+    margin-top: 18px;
+  }
+
+  .announcement-details summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 10px 12px;
+
+    background: #b5cb8908;
+    border: 1px solid #b5cb8930;
+
+    color: #b5cb89;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    list-style: none;
+
+    transition:
+      color 150ms ease,
+      background 150ms ease;
+  }
+
+  .announcement-details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .announcement-details summary:hover {
+    background: #b5cb8916;
+    color: #dce9c4;
+  }
+
+  .read-close {
+    display: none;
+  }
+
+  .announcement-details[open] .read-open {
+    display: none;
+  }
+
+  .announcement-details[open] .read-close {
+    display: inline;
+  }
+
+  .chevron {
+    transition: transform 150ms ease;
+  }
+
+  .announcement-details[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .announcement-content {
+    margin-top: 18px;
+    padding: 18px 20px;
+
+    color: #c2c6b3;
+
+    font-size: 13px;
+    line-height: 1.9;
+
+    background: #10150c66;
+    border-left: 2px solid #b5cb8955;
+
+    overflow-wrap: anywhere;
+  }
+
+  .announcement-content p {
+    margin: 0 0 14px;
+    white-space: pre-line;
+  }
+
+  .announcement-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ========================================
+     AUTOR
+     ======================================== */
+
+  .announcement-author {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 18px;
+    padding-top: 13px;
+
+    border-top: 1px solid #ffffff0c;
+
+    color: #90977d;
+
+    font: 9px var(--mono-font);
+    letter-spacing: 0.3px;
+  }
+
+  /* ========================================
+     ESTADO VACÍO
+     ======================================== */
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 65px 20px;
+
+    text-align: center;
+    color: #929a77;
+
+    border: 1px dashed #45482b;
+  }
+
+  .empty-state h3 {
+    margin: 18px 0 0;
+
+    font: 700 27px var(--heading-font);
+    letter-spacing: 1px;
+
+    color: #b5b49a;
+  }
+
+  .empty-state p {
+    margin: 8px 0 0;
+
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  /* ========================================
+     PIE DEL TABLÓN
+     ======================================== */
+
+  .board-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 8px;
+    padding: 15px 26px;
+
+    font: 9px var(--mono-font);
+    color: var(--muted);
+
+    letter-spacing: 0.5px;
+
+    border-top: 1px solid var(--border);
+    background: #171b11;
+  }
+
+  .board-footer-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .footer-indicator {
+    width: 5px;
+    height: 5px;
+
+    background: #b5cb89;
+  }
+
+  .board-version {
+    color: #969b7b;
+  }
+
+  /* ========================================
+     FOOTER
+     ======================================== */
+
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin: 25px 0;
+    padding: 18px 0;
+
+    border-top: 1px solid #b3aa6025;
+
+    font: 9px var(--mono-font);
+    color: #999a7e;
+
+    letter-spacing: 1.2px;
+  }
+
+  .footer b {
+    color: var(--accent);
+    margin: 0 5px;
+  }
+
+  /* ========================================
+     TABLETS
+     ======================================== */
+
+  @media (max-width: 850px) {
+
+    main.shell {
+      width: calc(100% - 32px);
+      padding-top: 20px;
+    }
+
+    .board-heading {
+      padding: 22px;
+    }
+
+    .announcement-list {
+      padding: 18px 22px;
+    }
+
+    .announcement {
+      padding: 20px;
+    }
+
+    .announcement-title {
+      font-size: 28px;
+    }
+  }
+
+  /* ========================================
+     MÓVILES
+     ======================================== */
+
+  @media (max-width: 600px) {
+
+    main.shell {
+      width: calc(100% - 20px);
+      padding-top: 12px;
+    }
+
+    .board-heading {
+      padding: 18px 13px;
+      gap: 8px;
+    }
+
+    .board-kicker {
+      font-size: 8px;
+      letter-spacing: 1px;
+      gap: 5px;
+    }
+
+    .indicator {
+      width: 5px;
+      height: 5px;
+    }
+
+    h2 {
+      font-size: 29px;
+      letter-spacing: 0.4px;
+    }
+
+    .board-description {
+      font-size: 9px;
+      line-height: 1.5;
+    }
+
+    .board-status {
+      padding: 8px;
+      gap: 6px;
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+    }
+
+    .status-copy strong {
+      font-size: 12px;
+      letter-spacing: 0.2px;
+    }
+
+    .status-copy > span {
+      font-size: 6px;
+      letter-spacing: 0.4px;
+    }
+
+    .announcement-list {
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .announcement {
+      padding: 16px 13px;
+    }
+
+    .announcement-meta {
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .announcement-tags {
+      gap: 5px;
+    }
+
+    .category-tag {
+      font-size: 8px;
+      padding: 4px 6px;
+    }
+
+    .pinned-tag,
+    .featured-tag {
+      font-size: 7px;
+    }
+
+    .announcement-date {
+      font-size: 8px;
+    }
+
+    .announcement-title {
+      font-size: 25px;
+    }
+
+    .announcement-summary {
+      font-size: 12px;
+      line-height: 1.7;
+      margin-top: 8px;
+    }
+
+    .announcement-details {
+      margin-top: 15px;
+    }
+
+    .announcement-details summary {
+      font-size: 10px;
+    }
+
+    .announcement-content {
+      padding: 13px;
+      font-size: 12px;
+    }
+
+    .announcement-author {
+      font-size: 8px;
+    }
+
+    .board-footer {
+      padding: 12px;
+
+      font-size: 7px;
+      line-height: 1.6;
+      letter-spacing: 0;
+    }
+
+    .board-version {
+      display: none;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding-top: 15px;
+
+      font-size: 7px;
+      line-height: 1.6;
+      letter-spacing: 0.7px;
+    }
+  }
+
+  @media (max-width: 360px) {
+
+    .board-status {
+      display: none;
+    }
+
+    .announcement-meta {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+
+  /* ========================================
+     ACCESIBILIDAD
+     ======================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+</style>

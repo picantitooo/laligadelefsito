@@ -1,5 +1,7 @@
 
 ---
+import { ClientRouter } from "astro:transitions";
+import LeagueNav from "../components/LeagueNav.astro";
 import { calculateRanking } from "../lib/ranking";
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -56,20 +58,40 @@ const hasRatedMatches = rankedPlayers.some(
       href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <ClientRouter />
   </head>
 
   <body>
     <!-- ATMÓSFERA -->
 
-    <div class="background" aria-hidden="true"></div>
-    <div class="grain" aria-hidden="true"></div>
-    <div class="vignette" aria-hidden="true"></div>
+    <div
+      class="background"
+      aria-hidden="true"
+      transition:persist="league-background"
+    ></div>
+    <div
+      class="grain"
+      aria-hidden="true"
+      transition:persist="league-grain"
+    ></div>
+    <div
+      class="vignette"
+      aria-hidden="true"
+      transition:persist="league-vignette"
+    ></div>
 
     <main class="shell">
 
+      <!-- NAVEGACIÓN PRINCIPAL -->
+
+      <LeagueNav active="leaderboard" />
+
       <!-- PORTADA -->
 
-      <header class="hero-banner">
+      <header
+        class="hero-banner"
+        transition:name="league-hero"
+      >
         <h1 class="sr-only">
           La Liga del Lefsito
         </h1>

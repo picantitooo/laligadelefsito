@@ -1,0 +1,213 @@
+---
+interface Props {
+  active: "leaderboard" | "anuncios";
+}
+
+const { active } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+---
+
+<nav class="league-nav" aria-label="Navegación principal">
+  <a class="nav-brand" href={`${base}/`}>
+    <span class="brand-indicator"></span>
+    LEFSITO <b>//</b> L4D2
+  </a>
+
+  <div class="nav-links">
+
+    <a
+      href={`${base}/`}
+      class:list={[
+        "nav-link",
+        { active: active === "leaderboard" }
+      ]}
+      aria-current={active === "leaderboard" ? "page" : undefined}
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M8 21h8M12 17v4M7 4h10v8a5 5 0 0 1-10 0Z" />
+        <path d="M7 6H3v3a4 4 0 0 0 4 4M17 6h4v3a4 4 0 0 1-4 4" />
+      </svg>
+
+      <span>Leaderboard</span>
+    </a>
+
+    <a
+      href={`${base}/anuncios/`}
+      class:list={[
+        "nav-link",
+        { active: active === "anuncios" }
+      ]}
+      aria-current={active === "anuncios" ? "page" : undefined}
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m3 11 16-6v14L3 13Z" />
+        <path d="M11 16v4a2 2 0 0 1-4 0l-1-6M22 9v6" />
+      </svg>
+
+      <span>Anuncios</span>
+    </a>
+
+  </div>
+</nav>
+
+<style>
+  .league-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+    min-height: 58px;
+    padding: 0 20px;
+
+    background: #191d13;
+    border: 1px solid #45482b;
+    border-bottom: 0;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #b5b49a;
+    font: 500 11px "DM Mono", monospace;
+    letter-spacing: 1px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .nav-brand b {
+    color: #d7bd36;
+  }
+
+  .brand-indicator {
+    width: 6px;
+    height: 6px;
+    background: #d7bd36;
+    box-shadow: 0 0 10px #d7bd3650;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 4px;
+  }
+
+  .nav-link {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 14px 20px;
+
+    font: 700 18px "Barlow Condensed", sans-serif;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    text-decoration: none;
+
+    color: #999e85;
+
+    transition:
+      color 160ms ease,
+      background 160ms ease;
+  }
+
+  .nav-link:hover {
+    color: #e6e4d2;
+    background: #ffffff06;
+  }
+
+  .nav-link.active {
+    color: #e8d36a;
+    background: #d7bd3609;
+  }
+
+  .nav-link.active::after {
+    content: "";
+    position: absolute;
+
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    height: 3px;
+    background: #d7bd36;
+  }
+
+  .nav-link:focus-visible,
+  .nav-brand:focus-visible {
+    outline: 2px solid #d7bd36;
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 600px) {
+    .league-nav {
+      min-height: 47px;
+      padding: 0 10px;
+      gap: 6px;
+    }
+
+    .nav-brand {
+      font-size: 8px;
+      letter-spacing: 0;
+      gap: 4px;
+    }
+
+    .nav-link {
+      padding: 10px;
+      gap: 5px;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+
+    .nav-link svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .nav-brand {
+      display: none;
+    }
+
+    .nav-links {
+      width: 100%;
+    }
+
+    .nav-link {
+      flex: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-link {
+      transition: none;
+    }
+  }
+</style>
