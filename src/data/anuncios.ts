@@ -22,7 +22,7 @@ export const anuncios: Announcement[] = [
   {
     id: "penalizacion-por-abandono",
     title: "Nueva penalización por abandono de partidas",
-    date: "2026-11-28",
+    date: "2026-11-29",
     category: "reglamento",
 
     summary:
@@ -41,27 +41,28 @@ export const anuncios: Announcement[] = [
     ],
 
     author: "Administración de la liga",
+    image: "public/images/anuncios/ragequit.png",
     featured: true,
     pinned: true,
   },
-
-  {
+    {
     id: "bienvenida-anuncios",
     title: "Bienvenidos a la sección de anuncios",
     date: "2026-11-28",
     category: "comunicado",
 
     summary:
-      "La Liga del Lefsito cuenta con un nuevo espacio dedicado a las noticias y novedades de la comunidad.",
+        "La Liga del Lefsito cuenta con un nuevo espacio dedicado a las noticias y novedades de la comunidad.",
 
     content: [
-      "Presentamos oficialmente la sección de anuncios de La Liga del Lefsito.",
+        "Presentamos oficialmente la sección de anuncios de La Liga del Lefsito.",
 
-      "En este espacio se publicarán las actualizaciones del sistema competitivo, cambios en el reglamento, eventos, resultados y demás comunicados de interés para los participantes.",
+        "En este espacio se publicarán las actualizaciones del sistema competitivo, cambios en el reglamento, eventos, resultados y demás comunicados de interés para los participantes.",
 
-      "Mantente informado sobre las novedades de la liga."
+        "Mantente informado sobre las novedades de la liga."
     ],
 
     author: "Administración de la liga",
-  },
+    image: "public/images/anuncios/bienvenida.png",
+    },
 ];
