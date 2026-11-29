@@ -22,7 +22,7 @@ export const anuncios: Announcement[] = [
   {
     id: "penalizacion-por-abandono",
     title: "Nueva penalización por abandono de partidas",
-    date: "2026-11-29",
+    date: "2026-11-28",
     category: "reglamento",
 
     summary:
@@ -65,4 +65,31 @@ export const anuncios: Announcement[] = [
     author: "Administración de la liga",
     image: "images/anuncios/bienvenida.png",
     },
+
+    {
+  id: "nuevo-sistema-matchmaking",
+  title: "Implementación del nuevo sistema de matchmaking",
+  date: "2026-11-29",
+  category: "actualizacion",
+
+  summary:
+    "La Liga del Lefsito incorpora un nuevo sistema de matchmaking para promover enfrentamientos más equilibrados, justos y competitivos.",
+
+  content: [
+    "Se comunica a todos los participantes de La Liga del Lefsito que se ha implementado un nuevo sistema de matchmaking para la conformación de los equipos durante las partidas.",
+
+    "Esta medida tiene como principal objetivo procurar una mayor igualdad en el nivel de los jugadores por equipo, buscando enfrentamientos más equilibrados y competitivos.",
+
+    "Con este nuevo sistema, se pretende evitar diferencias desproporcionadas entre los equipos, promoviendo un entorno donde todos los participantes tengan oportunidades justas de competir y demostrar sus habilidades.",
+
+    "La implementación de este sistema forma parte del compromiso de la administración con el juego limpio, la competitividad y la integridad de la liga.",
+
+    "¡Que gane el mejor equipo y no el equipo más desbalanceado!"
+  ],
+
+  author: "Administración de la liga",
+  image: "images/anuncios/matchmaking.png",
+  featured: true,
+  pinned: true,
+},
 ];
