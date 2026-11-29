@@ -41,7 +41,7 @@ export const anuncios: Announcement[] = [
     ],
 
     author: "Administración de la liga",
-    image: "public/images/anuncios/ragequit.png",
+    image: "../../public/images/anuncios/ragequit.png",
     featured: true,
     pinned: true,
   },
@@ -63,6 +63,6 @@ export const anuncios: Announcement[] = [
     ],
 
     author: "Administración de la liga",
-    image: "public/images/anuncios/bienvenida.png",
+    image: "../../public/images/anuncios/bienvenida.png",
     },
 ];
