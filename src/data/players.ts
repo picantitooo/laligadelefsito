@@ -103,6 +103,6 @@ export const players: Player[] = [
     losses: 0,
     initials: "PA",
     color: "#a16faa",
-    avatar: "images/avatars/rek.png",
+    avatar: "images/avatars/pantera.png",
   },
 ];
