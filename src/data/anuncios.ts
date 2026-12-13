@@ -92,33 +92,4 @@ export const anuncios: Announcement[] = [
   featured: true,
   pinned: true,
 },
-
-{
-  id: "rivales-pero-no-enemigos",
-  title: "Rivales, pero no enemigos",
-  date: "2026-12-13",
-  category: "comunicado",
-
-  summary:
-    "La Liga del Lefsito hace un llamado a la calma, el respeto y la convivencia pacífica con motivo de la final de vuelta entre Alianza Lima y Universitario de Deportes.",
-
-  content: [
-    "Con motivo de la final de vuelta del clásico entre Alianza Lima y Universitario de Deportes, La Liga del Lefsito invita a todos los integrantes de nuestra comunidad a vivir este encuentro con pasión, respeto y responsabilidad.",
-
-    "La rivalidad deportiva no debe convertirse en un motivo de enfrentamiento, violencia, insultos ni agresiones físicas o verbales entre los hinchas de ambos equipos.",
-
-    "Independientemente del resultado, recordemos que por encima de nuestros colores están la amistad, el compañerismo y el respeto mutuo.",
-
-    "Exhortamos a nuestra comunidad a mantener la calma, evitar provocaciones y rechazar cualquier acto de violencia antes, durante y después del encuentro.",
-
-    "Somos rivales durante el partido, pero nunca enemigos fuera de él.",
-
-    "¡Que gane el fútbol y que prevalezca la amistad!"
-  ],
-
-  author: "Administración de la liga",
-  image: "images/anuncios/anuncio_clasico.png",
-  featured: true,
-  pinned: true,
-},
 ];
