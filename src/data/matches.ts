@@ -49,4 +49,10 @@ export const matches: Match[] = [
     winners: ["Sheva", "Piero", "Valcra", "Gabriel"],
     losers: ["Tarasexo", "Pol", "Pantera", "PALS"],
   },
+  {
+    id: 9,
+    winners: ["Sheva", "Piero", "Fabri", "Tarasexo"],
+    losers: ["Gabriel", "Pol", "Pantera", "Valcra"],
+  },
+
 ];
