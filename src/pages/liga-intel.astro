@@ -1,0 +1,488 @@
+---
+import { ClientRouter } from "astro:transitions";
+import { matches } from "../data/matches";
+
+type Result = { id: number; won: boolean; mates: string[]; opponents: string[] };
+type Combination = { names: string[]; wins: number; losses: number; games: number; ids: number[] };
+type Rivalry = { names: [string, string]; wins: [number, number]; games: number; ids: number[] };
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const history = [...matches].sort((a, b) => a.id - b.id);
+const key = (names: string[]) => JSON.stringify([...names].sort());
+const rate = (wins: number, games: number) => games ? 100 * wins / games : 0;
+const pct = (n: number) => n.toLocaleString("es-PE", { maximumFractionDigits: 1 }) + "%";
+const nameOrder = (a: string, b: string) => a.localeCompare(b, "es", { sensitivity: "base" });
+const combinations = (names: string[], n: number): string[][] =>
+  n === 0 ? [[]] : names.flatMap((name, i) => combinations(names.slice(i + 1), n - 1).map(rest => [name, ...rest]));
+
+const record = new Map<string, Result[]>();
+const teamMaps = [new Map<string, Combination>(), new Map<string, Combination>(), new Map<string, Combination>()];
+const rivals = new Map<string, Rivalry>();
+const abandonments = new Map<string, number>();
+
+for (const match of history) {
+  const sides = [match.winners, match.losers];
+  if (match.abandonedBy) abandonments.set(match.abandonedBy, (abandonments.get(match.abandonedBy) ?? 0) + 1);
+  sides.forEach((team, side) => {
+    const won = side === 0;
+    for (const name of team) {
+      const results = record.get(name) ?? [];
+      results.push({ id: match.id, won, mates: team.filter(p => p !== name), opponents: sides[1-side] });
+      record.set(name, results);
+    }
+    for (let size = 2; size <= 4; size++) {
+      const map = teamMaps[size-2];
+      for (const group of combinations([...team].sort(), size)) {
+        const id = key(group);
+        const entry = map.get(id) ?? { names: group, wins: 0, losses: 0, games: 0, ids: [] };
+        entry.games++; entry.ids.push(match.id);
+        if (won) entry.wins++; else entry.losses++;
+        map.set(id, entry);
+      }
+    }
+  });
+  for (const winner of match.winners) for (const loser of match.losers) {
+    const names = [winner, loser].sort() as [string, string];
+    const id = key(names);
+    const entry = rivals.get(id) ?? { names, wins: [0, 0] as [number, number], games: 0, ids: [] };
+    entry.wins[names[0] === winner ? 0 : 1]++;
+    entry.games++; entry.ids.push(match.id);
+    rivals.set(id, entry);
+  }
+}
+
+const [duoMap, trioMap, quartetMap] = teamMaps;
+const sortCombos = (a: Combination, b: Combination) => rate(b.wins,b.games)-rate(a.wins,a.games) || b.games-a.games || nameOrder(a.names.join(" + "), b.names.join(" + "));
+const duos = [...duoMap.values()].sort(sortCombos);
+const trios = [...trioMap.values()].sort(sortCombos);
+const quartets = [...quartetMap.values()].sort(sortCombos);
+const rivalryList = [...rivals.values()].sort((a,b) => b.games-a.games || Math.abs(b.wins[0]-b.wins[1])-Math.abs(a.wins[0]-a.wins[1]) || nameOrder(a.names.join(" "), b.names.join(" ")));
+const players = [...record].map(([name, results]) => {
+  let winStreak = 0, lossStreak = 0, bestWin = 0, bestLoss = 0;
+  let current = 0, currentWon = false;
+  for (const result of results) {
+    if (result.won) { winStreak++; lossStreak = 0; } else { lossStreak++; winStreak = 0; }
+    bestWin = Math.max(bestWin, winStreak); bestLoss = Math.max(bestLoss, lossStreak);
+    current = result.won === currentWon ? current + 1 : 1; currentWon = result.won;
+  }
+  const wins = results.filter(r => r.won).length;
+  return { name, results, wins, losses: results.length-wins, games: results.length, bestWin, bestLoss, current, currentWon,
+    mates: new Set(results.flatMap(r=>r.mates)).size, opponents: new Set(results.flatMap(r=>r.opponents)).size,
+    abandonment: abandonments.get(name) ?? 0, firstWin: results.find(r=>r.won)?.id ?? null };
+}).sort((a,b) => nameOrder(a.name,b.name));
+
+const qualified = duos.filter(d=>d.games>=3);
+const bestRate = qualified.length ? rate(qualified[0].wins,qualified[0].games) : null;
+const worstRate = qualified.length ? Math.min(...qualified.map(d=>rate(d.wins,d.games))) : null;
+const bestDuos = qualified.filter(d=>rate(d.wins,d.games)===bestRate).sort((a,b)=>b.games-a.games);
+const worstDuos = qualified.filter(d=>rate(d.wins,d.games)===worstRate).sort((a,b)=>b.games-a.games);
+const maxWins = Math.max(0,...players.map(p=>p.wins));
+const maxStreak = Math.max(0,...players.map(p=>p.currentWon?p.current:0));
+const maxHistorical = Math.max(0,...players.map(p=>p.bestWin));
+const maxLoss = Math.max(0,...players.map(p=>p.bestLoss));
+const maxMates = Math.max(0,...players.map(p=>p.mates));
+const undefeated = players.filter(p=>p.games>=2&&p.losses===0);
+const switched = duos.filter(d=>rivals.has(key(d.names))).length;
+const perfectTeams = quartets.filter(d=>d.games>=2&&d.losses===0);
+const maxRivalGames = rivalryList[0]?.games ?? 0;
+const mostFrequentRivals = rivalryList.filter(r=>r.games===maxRivalGames);
+const dominant = rivalryList.filter(r=>r.games>=3).map(r=>{
+  const w = r.wins[0]>=r.wins[1]?0:1;
+  return { ...r, winner:r.names[w], loser:r.names[1-w], victories:r.wins[w], defeats:r.wins[1-w] };
+}).sort((a,b)=>rate(b.victories,b.games)-rate(a.victories,a.games)||b.games-a.games);
+
+// Una recuperación exige dos o más derrotas seguidas y una racha posterior de dos o más victorias.
+const recoveries = players.flatMap(p => {
+  let precedingLosses = 0, winningRun = 0, priorLossRun = 0;
+  const found: { name: string; losses: number; wins: number }[] = [];
+  for (const result of p.results) {
+    if (!result.won) {
+      if (winningRun) precedingLosses = 0;
+      precedingLosses++; winningRun = 0; priorLossRun = 0;
+    } else {
+      if (!winningRun) priorLossRun = precedingLosses;
+      winningRun++;
+      if (priorLossRun >= 2 && winningRun >= 2)
+        found.push({name:p.name,losses:priorLossRun,wins:winningRun});
+    }
+  }
+  return found;
+}).sort((a,b)=>b.wins-a.wins||b.losses-a.losses);
+const recovery = recoveries[0];
+const topRecoveries = recovery ? recoveries.filter(r=>r.wins===recovery.wins&&r.losses===recovery.losses) : [];
+const mostPartnerGames = Math.max(0,...duos.map(d=>d.games));
+const mostFrequentPartners = duos.filter(d=>d.games===mostPartnerGames);
+const playerNames = (ps: typeof players) => ps.map(p=>p.name).join(" · ");
+const awards = [
+  { icon:"crown", title:"El dominador", names:maxWins ? playerNames(players.filter(p=>p.wins===maxWins)):"—", detail:maxWins ? `${maxWins} victorias registradas`:"Sin victorias registradas" },
+  { icon:"flame", title:"En llamas", names:maxStreak ? playerNames(players.filter(p=>p.currentWon&&p.current===maxStreak)):"—", detail:maxStreak ? `${maxStreak} victorias consecutivas en curso`:"Sin racha ganadora activa" },
+  { icon:"trend", title:"Racha histórica", names:maxHistorical ? playerNames(players.filter(p=>p.bestWin===maxHistorical)):"—", detail:`${maxHistorical} victorias consecutivas como máximo` },
+  { icon:"shield", title:"Invictos", names:undefeated.length ? playerNames(undefeated):"—", detail:"Al menos dos partidas y ninguna derrota" },
+  { icon:"users", title:"El más sociable", names:maxMates ? playerNames(players.filter(p=>p.mates===maxMates)):"—", detail:`${maxMates} compañeros diferentes` },
+  { icon:"scale", title:"Equilibrio perfecto", names:playerNames(players.filter(p=>p.games>=2&&p.wins===p.losses))||"—", detail:"50% de victorias, mínimo dos partidas" },
+  ...(recovery ? [{ icon:"trend", title:"El regreso", names:[...new Set(topRecoveries.map(r=>r.name))].join(" · "), detail:`${recovery.losses} derrotas seguidas y después ${recovery.wins} victorias consecutivas` }] : []),
+];
+const paths: Record<string,string> = {
+ crown:"m2 7 5 5 5-8 5 8 5-5-3 13H5Z", flame:"M12 22c-4 0-7-3-7-7 0-4 4-6 6-11 4 4 5 6 5 9 2-1 3-2 3-4 2 3 2 6 1 9-1 3-4 4-8 4Z",
+ trend:"M3 17l6-6 4 4 8-10M15 5h6v6", shield:"M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Zm-4-10 3 3 5-6",
+ users:"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-4M16 3a4 4 0 0 1 0 8",
+ scale:"M12 3v18M5 21h14M3 7h18M6 7l-4 8h8L6 7Zm12 0-4 8h8l-4-8Z"
+};
+const nav = [{label:"Clasificación",url:"/"},{label:"Anuncios",url:"/anuncios/"},{label:"Emparejamiento",url:"/emparejamiento/"},{label:"Historial",url:"/historial/"},{label:"Liga Intel",url:"/liga-intel/"}];
+const data = JSON.stringify({ players, duos, rivalries:rivalryList }).replace(/</g,"\\u003c");
+const minDefault = 3;
+---
+
+<!doctype html>
+<html lang="es" class="intel-page">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#14160e" />
+  <meta name="description" content="Curiosidades, sinergias, rivalidades y récords de La Liga del Lefsito." />
+  <link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>Liga Intel | La Liga del Lefsito</title>
+  <ClientRouter />
+  <style is:inline>
+    html.intel-page{--intel-bg:#14160e;--intel-surface:#1c2015;--intel-border:#45482b;--intel-gold:#d7bd36;--intel-light:#e8d36a;--intel-text:#e6e4d2;--intel-muted:#aaa991;--intel-green:#b5cb89;--intel-red:#d39a83;--intel-heading:"Barlow Condensed",sans-serif;--intel-mono:"DM Mono",monospace;background:var(--intel-bg);color:var(--intel-text);color-scheme:dark;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+    html.intel-page,html.intel-page body{margin:0;min-height:100%;width:100%}
+    html.intel-page body{min-height:100vh;background:radial-gradient(ellipse at 40% 0%,#3b3921,transparent 60%),linear-gradient(155deg,#202719,#14160e 74%);background-attachment:fixed}
+    html.intel-page *,html.intel-page *::before,html.intel-page *::after{box-sizing:border-box}
+    html.intel-page [hidden]{display:none!important}
+    .intel-shell{max-width:1180px;width:calc(100% - 48px);margin:auto;padding:32px 0 0;color:var(--intel-text)}
+    .intel-shell :focus-visible{outline:2px solid var(--intel-gold);outline-offset:3px}
+    .intel-nav{display:flex;justify-content:space-between;align-items:stretch;background:#191d13;border:1px solid var(--intel-border);min-height:58px}
+    .intel-nav .intel-brand{display:flex;align-items:center;gap:8px;padding:0 20px;font:500 11px var(--intel-mono);color:var(--intel-muted);white-space:nowrap}
+    .intel-nav a,.intel-shell .intel-jumps a{color:inherit;text-decoration:none}
+    .intel-nav b{color:var(--intel-gold)}
+    .intel-nav .intel-navlinks{display:flex;align-items:stretch;overflow:auto;gap:3px}
+    .intel-nav .intel-link{display:flex;align-items:center;padding:10px 15px;color:#999e85;font:700 17px var(--intel-heading);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap;border-bottom:3px solid transparent}
+    .intel-nav .intel-link:hover,.intel-nav .intel-link[aria-current]{color:var(--intel-light);background:#d7bd3609}
+    .intel-nav .intel-link[aria-current]{border-bottom-color:var(--intel-gold)}
+    .intel-shell h1,.intel-shell h2,.intel-shell h3,.intel-shell p{margin:0}
+    .intel-hero{position:relative;overflow:hidden;padding:42px 34px 30px;border:1px solid #625732;border-top:none;background:radial-gradient(ellipse at 100% 0,#63603966,transparent 55%),linear-gradient(105deg,#32351e,#1b2015 70%)}
+    .intel-hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(135deg,transparent 0 20px,#d7bd3605 20px 21px)}
+    .intel-shell .intel-kicker{display:flex;align-items:center;gap:8px;font:500 10px var(--intel-mono);color:#b0a45d;letter-spacing:2px;text-transform:uppercase}
+    .intel-shell .intel-dot{display:inline-block;width:6px;height:6px;background:var(--intel-gold);box-shadow:0 0 10px #d7bd3650}
+    .intel-hero h1{font:400 clamp(52px,9vw,96px)/.98 Anton,Impact,sans-serif;letter-spacing:.7px;color:var(--intel-light);margin:12px 0}
+    .intel-hero p{max-width:560px;font-size:13px;line-height:1.7;color:#c9cbb3}
+    .intel-jumps{display:flex;gap:7px;flex-wrap:wrap;margin:22px 0 0}
+    .intel-jumps a{padding:7px 10px;border:1px solid #69643a;font:500 10px var(--intel-mono);background:#161b1180;position:relative;z-index:1}
+    .intel-jumps a:hover{border-color:var(--intel-gold);color:var(--intel-light)}
+    .intel-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#191d13;border:1px solid var(--intel-border);border-top:0}
+    .intel-metric{padding:18px 16px;border-right:1px solid #363b26;min-width:0}
+    .intel-metric:last-child{border:0}
+    .intel-metric strong{display:block;color:var(--intel-light);font:800 34px/1 var(--intel-heading)}
+    .intel-metric span{display:block;margin-top:5px;color:var(--intel-muted);font:10px/1.4 var(--intel-mono)}
+    .intel-section{margin-top:26px;scroll-margin-top:15px;min-width:0}
+    .intel-section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 12px}
+    .intel-section h2{font:800 31px/1.05 var(--intel-heading);text-transform:uppercase;letter-spacing:.6px}
+    .intel-section-head p,.intel-caption{color:var(--intel-muted);font:10px/1.65 var(--intel-mono)}
+    .intel-section-head p{margin-top:6px}
+    .intel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .intel-panel{min-width:0;padding:18px;background:#1b2015;border:1px solid #3d422c;box-shadow:0 12px 32px #0002}
+    .intel-panel h3{font:800 21px/1.1 var(--intel-heading);color:var(--intel-light);letter-spacing:.25px}
+    .intel-feature{position:relative;padding:22px 20px;background:linear-gradient(125deg,#34351f,#202619 75%);border:1px solid #64603a}
+    .intel-feature.intel-negative{border-color:#614538;background:linear-gradient(125deg,#342820,#202419 75%)}
+    .intel-feature .intel-feature-number{display:block;font:800 49px/1 var(--intel-heading);margin:9px 0;color:var(--intel-green)}
+    .intel-feature.intel-negative .intel-feature-number{color:var(--intel-red)}
+    .intel-feature .intel-feature-names{font:800 24px/1.2 var(--intel-heading);overflow-wrap:anywhere}
+    .intel-feature p{font-size:12px;line-height:1.5;color:var(--intel-muted)}
+    .intel-feature .intel-caption{margin-top:9px}
+    .intel-shell .intel-bar{height:6px;background:#3c4330;border-radius:2px;overflow:hidden;display:flex;margin:8px 0}
+    .intel-shell .intel-bar i{display:block;height:100%;background:#91a55f}
+    .intel-shell .intel-bar .intel-lossbar{background:#a3634b;flex:1}
+    .intel-controls{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+    .intel-controls label{display:flex;flex:1;min-width:130px;flex-direction:column;gap:6px;color:var(--intel-muted);font:10px var(--intel-mono)}
+    .intel-shell select{width:100%;padding:9px 28px 9px 10px;border:1px solid #4b5136;border-radius:0;background:#12170e;color:var(--intel-text);font:12px Inter,sans-serif}
+    .intel-table-wrap{overflow:auto;max-width:100%;border:1px solid #3a402b}
+    .intel-table{width:100%;border-collapse:collapse;font-size:12px;min-width:440px;text-align:left}
+    .intel-table thead{background:#30331f}
+    .intel-table th{font:500 10px var(--intel-mono);color:#b5b49a;letter-spacing:.3px;text-transform:uppercase;padding:11px 10px;white-space:nowrap}
+    .intel-table td{padding:10px;color:var(--intel-text);border-bottom:1px solid #333a25}
+    .intel-table tr:last-child td{border-bottom:0}
+    .intel-table tbody tr:nth-child(even){background:#191e13}
+    .intel-table tbody tr:hover{background:#292f1e}
+    .intel-table .intel-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .intel-table .intel-team{font:700 19px var(--intel-heading);letter-spacing:.2px}
+    .intel-shell .intel-win{color:var(--intel-green)}
+    .intel-shell .intel-loss{color:var(--intel-red)}
+    .intel-shell .intel-muted{color:var(--intel-muted)}
+    .intel-shell .intel-count{font:10px var(--intel-mono);color:var(--intel-muted);margin:10px 0}
+    .intel-panel + .intel-panel.intel-spaced{margin-top:12px}
+    .intel-matrix-wrap{overflow:auto;max-height:560px;border:1px solid #3c422b}
+    .intel-matrix{border-collapse:separate;border-spacing:3px;font:10px var(--intel-mono);min-width:max-content}
+    .intel-matrix th{padding:8px 5px;color:var(--intel-muted);white-space:nowrap;font-weight:500;background:#1b2015}
+    .intel-matrix thead th{position:sticky;top:0;z-index:2}
+    .intel-matrix tbody th{position:sticky;left:0;z-index:1;text-align:right}
+    .intel-matrix thead th:first-child{left:0;z-index:3}
+    .intel-matrix td{min-width:56px;height:43px;text-align:center}
+    .intel-cell{width:100%;height:43px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border:1px solid #ffffff12;background:#343b29;color:#f2f0dc;font:700 11px var(--intel-mono);cursor:pointer}
+    .intel-cell small{font:8px var(--intel-mono);opacity:.85}
+    .intel-cell:hover,.intel-cell[aria-pressed="true"]{outline:2px solid var(--intel-light);outline-offset:-2px}
+    .intel-cell[data-few="true"]{opacity:.7}
+    .intel-cell.intel-empty{color:#8c907b;background:#23291b;cursor:default;border:0}
+    .intel-matrix-note{margin-top:10px;display:flex;gap:12px;flex-wrap:wrap;color:var(--intel-muted);font:10px var(--intel-mono)}
+    .intel-legend-mark{display:inline-block;width:9px;height:9px;margin-right:4px}
+    .intel-detail{margin-top:12px;background:#12170e;border:1px solid #45482b;padding:12px;font-size:12px;line-height:1.7}
+    .intel-detail strong{color:var(--intel-light)}
+    .intel-awards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .intel-award{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:15px;border:1px solid #3c422b;background:#202619}
+    .intel-award .intel-icon{width:36px;height:36px;padding:7px;color:var(--intel-gold);border:1px solid #655c33;background:#d7bd360c;flex-shrink:0}
+    .intel-award strong{font:800 20px var(--intel-heading);color:var(--intel-light)}
+    .intel-award p{font-size:12px;line-height:1.45;overflow-wrap:anywhere;margin:4px 0}
+    .intel-award small{font:10px/1.5 var(--intel-mono);color:var(--intel-muted)}
+    .intel-form{display:flex;gap:3px;flex-wrap:wrap}
+    .intel-form .intel-result{display:grid;place-items:center;min-width:19px;height:20px;font:500 10px var(--intel-mono);background:#526b354d;color:var(--intel-green);border:1px solid #77914c66}
+    .intel-form .intel-result.loss{background:#864e3944;color:var(--intel-red);border-color:#a05e4166}
+    .intel-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .intel-compare article{padding:15px;border:1px solid #41482f;background:#171c12;min-width:0}
+    .intel-compare h3{margin-bottom:8px}
+    .intel-compare .intel-score{font:800 38px/1.2 var(--intel-heading);color:var(--intel-light)}
+    .intel-compare p{font-size:11px;line-height:1.6;color:#c4c4ac}
+    .intel-shell .intel-notice{padding:12px 14px;background:#252619;border-left:3px solid #8d7837;font-size:11px;line-height:1.7;color:#bbbca4;margin-top:14px}
+    .intel-foot{border-top:1px solid #45482b;margin-top:28px;padding:18px 0 26px;display:flex;justify-content:space-between;gap:12px;color:#999a7e;font:10px var(--intel-mono);flex-wrap:wrap}
+    .intel-list{display:grid;gap:9px;margin-top:12px}
+    .intel-list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#171c12;border:1px solid #384029;font-size:12px}
+    .intel-list-item strong{font:700 17px var(--intel-heading)}
+    .intel-list-item span{text-align:right;font:10px var(--intel-mono);white-space:nowrap}
+    @media(max-width:900px){.intel-shell{width:calc(100% - 32px);padding-top:20px}.intel-nav .intel-brand{display:none}.intel-nav .intel-navlinks{width:100%;justify-content:space-between}.intel-nav .intel-link{flex:1;justify-content:center;padding:10px 8px;font-size:15px}.intel-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.intel-metric:nth-child(-n+3){border-bottom:1px solid #363b26}.intel-metric:nth-child(3n){border-right:0}.intel-awards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.intel-shell{width:calc(100% - 20px);padding-top:10px}.intel-nav .intel-link{font-size:13px;padding:10px 4px}.intel-hero{padding:27px 17px 22px}.intel-hero h1{font-size:59px}.intel-hero p{font-size:12px}.intel-metric{padding:12px 9px}.intel-metric strong{font-size:27px}.intel-metric span{font-size:9px}.intel-grid,.intel-awards,.intel-compare{grid-template-columns:1fr}.intel-section h2{font-size:27px}.intel-panel{padding:12px}.intel-feature{padding:16px}.intel-feature .intel-feature-number{font-size:40px}.intel-section-head{align-items:start;flex-direction:column}.intel-table td,.intel-table th{padding:8px}.intel-table .intel-team{font-size:16px}.intel-list-item{gap:7px}.intel-list-item strong{font-size:16px}.intel-list-item span{white-space:normal}.intel-award{padding:12px}}
+    @media(prefers-reduced-motion:reduce){.intel-shell *{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="intel-shell" id="liga-intel">
+    <nav class="intel-nav" aria-label="Navegación principal">
+      <a class="intel-brand" href={`${base}/`}><span class="intel-dot"></span> LEFSITO <b>//</b> L4D2</a>
+      <div class="intel-navlinks">
+        {nav.map(item=><a class="intel-link" href={`${base}${item.url}`} aria-current={item.url==="/liga-intel/"?"page":undefined}>{item.label}</a>)}
+      </div>
+    </nav>
+    <header class="intel-hero">
+      <span class="intel-kicker"><i class="intel-dot"></i> La Liga del Lefsito</span>
+      <h1>LIGA INTEL</h1>
+      <p>Descubre quiénes hacen el mejor equipo, cuáles son las rivalidades más intensas y qué historias esconden los resultados de la liga.</p>
+      <div class="intel-jumps" aria-label="Ir a una sección">
+        <a href="#sinergias">Sinergias</a><a href="#rivalidades">Rivalidades</a><a href="#rachas">Rachas</a><a href="#premios">Récords</a><a href="#comparador">Comparador</a>
+      </div>
+    </header>
+    <div class="intel-metrics" aria-label="Resumen de la liga">
+      {[["Partidas",history.length],["Jugadores",players.length],["Cuartetos únicos",quartets.length],["Dúos aliados",duos.length],["Dúos rivales",rivalryList.length],["Abandonos",history.filter(m=>m.abandonedBy).length]].map(([label,value])=><div class="intel-metric"><strong>{value}</strong><span>{label}</span></div>)}
+    </div>
+    {history.length === 0 && <p class="intel-notice">Todavía no hay partidas registradas. Las estadísticas aparecerán cuando se agreguen resultados a matches.ts.</p>}
+
+    {history.length>0 && <section class="intel-section" aria-labelledby="intel-curiosidades">
+      <div class="intel-section-head"><div><h2 id="intel-curiosidades">¿Sabías que…?</h2><p>Curiosidades del historial de la liga que cambian con cada nueva partida.</p></div></div>
+      <div class="intel-grid">
+        <article class="intel-panel"><h3>{quartets.length===history.length*2?"Cada equipo es diferente":"Equipos que se repiten"}</h3><p class="intel-count">{quartets.length===history.length*2?"Ningún cuarteto exacto se ha repetido en el historial.":`${quartets.filter(q=>q.games>1).length} cuartetos han jugado juntos más de una vez.`}</p><span class="intel-caption">{quartets.length} alineaciones únicas en {history.length*2} equipos registrados.</span></article>
+        <article class="intel-panel"><h3>Compañeros frecuentes</h3><div class="intel-list">{mostFrequentPartners.map(d=><div class="intel-list-item"><strong>{d.names.join(" + ")}</strong><span>{d.games} PJ · {d.wins} V</span></div>)}</div></article>
+      </div>
+    </section>}
+
+    <section class="intel-section" id="sinergias">
+      <div class="intel-section-head"><div><h2>Química de equipo</h2><p>Rendimiento histórico de jugadores en el mismo equipo · mínimo 3 partidas para los destacados</p></div></div>
+      <div class="intel-grid">
+        <article class="intel-feature">
+          <span class="intel-kicker"><i class="intel-dot"></i> Mejor sinergia</span>
+          <strong class="intel-feature-number">{bestRate===null?"—":pct(bestRate)}</strong>
+          {bestDuos.length?bestDuos.map(d=><div><div class="intel-feature-names">{d.names.join(" + ")}</div><p>{d.wins} victorias · {d.losses} derrotas</p></div>):<p>Aún no hay dúos con tres partidas juntos.</p>}
+        </article>
+        <article class="intel-feature intel-negative">
+          <span class="intel-kicker">Menor sinergia</span>
+          <strong class="intel-feature-number">{worstRate===null?"—":pct(worstRate)}</strong>
+          {worstDuos.length?worstDuos.map(d=><div><div class="intel-feature-names">{d.names.join(" + ")}</div><p>{d.wins} victorias · {d.losses} derrotas</p></div>):<p>Aún no hay suficientes partidas juntos.</p>}
+        </article>
+      </div>
+      <div class="intel-panel intel-spaced" style="margin-top:12px">
+        <h3>Clasificación de combinaciones</h3>
+        <p class="intel-count">Explora dúos, tríos y cuartetos, con un mínimo de encuentros configurable.</p>
+        <div class="intel-controls">
+          <label>Combinación<select id="intel-group"><option value="2">Dúos</option><option value="3">Tríos</option><option value="4">Cuartetos</option></select></label>
+          <label>Mínimo de partidas<select id="intel-min"><option value="1">1 partida</option><option value="2">2 partidas</option><option value="3" selected>3 partidas</option><option value="4">4 partidas</option><option value="5">5 partidas</option></select></label>
+          <label>Ordenar por<select id="intel-sort"><option value="best">Mejor sinergia</option><option value="worst">Menor sinergia</option><option value="games">Más partidas</option><option value="wins">Más victorias</option></select></label>
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table"><thead><tr><th>Combinación</th><th class="intel-num">PJ</th><th class="intel-num">V</th><th class="intel-num">D</th><th class="intel-num">Victoria %</th></tr></thead>
+            <tbody id="intel-combos">
+              {[...duos,...trios,...quartets].map(d=><tr data-size={d.names.length} data-games={d.games} data-wins={d.wins} data-name={d.names.join(" + ")} hidden={d.names.length!==2||d.games<minDefault}><td class="intel-team">{d.names.join(" + ")}</td><td class="intel-num">{d.games}</td><td class="intel-num intel-win">{d.wins}</td><td class="intel-num intel-loss">{d.losses}</td><td class="intel-num">{pct(rate(d.wins,d.games))}<div class="intel-bar"><i style={`width:${rate(d.wins,d.games)}%`}></i><i class="intel-lossbar"></i></div></td></tr>)}
+            </tbody>
+          </table>
+        </div>
+        <p id="intel-combo-count" class="intel-count" aria-live="polite">{qualified.length} combinaciones con al menos 3 partidas.</p>
+      </div>
+      <div class="intel-panel intel-spaced">
+        <h3>Matriz de sinergia</h3>
+        <p class="intel-count">Selecciona cualquier cruce para consultar los resultados y partidas compartidas.</p>
+        <div class="intel-matrix-wrap">
+          <table class="intel-matrix" aria-label="Matriz de porcentajes de victorias como compañeros">
+            <thead><tr><th>Jugador</th>{players.map(p=><th scope="col">{p.name}</th>)}</tr></thead>
+            <tbody>{players.map(a=><tr><th scope="row">{a.name}</th>{players.map(b=>{
+              const d=duoMap.get(key([a.name,b.name]));
+              const r=d?rate(d.wins,d.games):0;
+              const color=r===100?"#435e32":r>=60?"#52683a":r>=50?"#777043":r>0?"#805b39":"#873f37";
+              return <td>{a.name===b.name?<span class="intel-cell intel-empty">—</span>:d?<button type="button" class="intel-cell" style={`background:${color}`} data-pair-a={a.name} data-pair-b={b.name} data-few={d.games<2?"true":"false"} aria-pressed="false" aria-label={`${a.name} y ${b.name}: ${pct(r)}, ${d.wins} victorias, ${d.losses} derrotas`} title={`${d.wins} V · ${d.losses} D · ${d.games} PJ`}>{pct(r)}<small>{d.games} PJ</small></button>:<span class="intel-cell intel-empty" title="Sin partidas juntos">—</span>}</td>;
+            })}</tr>)}</tbody>
+          </table>
+        </div>
+        <div class="intel-matrix-note"><span><i class="intel-legend-mark" style="background:#873f37"></i>0%</span><span><i class="intel-legend-mark" style="background:#777043"></i>50%</span><span><i class="intel-legend-mark" style="background:#435e32"></i>100%</span><span>— Sin datos</span><span>Celdas atenuadas: una partida</span></div>
+        <div class="intel-detail" id="intel-matrix-detail" aria-live="polite">Selecciona una combinación para ver su historial.</div>
+      </div>
+    </section>
+
+    <section class="intel-section" id="rivalidades">
+      <div class="intel-section-head"><div><h2>Rivalidades</h2><p>Se consideran únicamente encuentros en equipos opuestos.</p></div></div>
+      <div class="intel-grid">
+        <article class="intel-panel">
+          <h3>El duelo más repetido</h3>
+          {mostFrequentRivals.length?mostFrequentRivals.map(r=><div style="margin-top:13px"><p class="intel-feature-names">{r.names[0]} vs. {r.names[1]}</p><div class="intel-bar"><i style={`width:${rate(r.wins[0],r.games)}%`}></i><i class="intel-lossbar"></i></div><p class="intel-caption">{r.names[0]}: {r.wins[0]} V · {r.names[1]}: {r.wins[1]} V · {r.games} duelos</p></div>):<p class="intel-count">Sin enfrentamientos registrados.</p>}
+        </article>
+        <article class="intel-panel">
+          <h3>De aliados a rivales</h3><strong class="intel-feature-number" style="color:var(--intel-light);font:800 49px var(--intel-heading)">{switched}</strong>
+          <p class="intel-caption">Parejas que han coincidido tanto en un mismo equipo como en equipos rivales.</p>
+          <p class="intel-count">{quartets.length} cuartetos únicos · {perfectTeams.length} cuartetos invictos con al menos dos partidas.</p>
+        </article>
+      </div>
+      <div class="intel-panel intel-spaced" style="margin-top:12px">
+        <h3>Enfrentamientos directos</h3>
+        <div class="intel-controls" style="margin-top:12px">
+          <label>Mínimo de duelos<select id="intel-rival-min"><option value="1">1 duelo</option><option value="2">2 duelos</option><option value="3" selected>3 duelos</option><option value="4">4 duelos</option><option value="5">5 duelos</option></select></label>
+          <label>Ordenar por<select id="intel-rival-sort"><option value="games">Más enfrentamientos</option><option value="dominance">Mayor dominio (%)</option><option value="balanced">Más equilibrados</option></select></label>
+        </div>
+        <div class="intel-table-wrap">
+          <table class="intel-table"><thead><tr><th>Jugador A</th><th class="intel-num">V A</th><th class="intel-num">V B</th><th>Jugador B</th><th class="intel-num">PJ</th></tr></thead><tbody id="intel-rivals">
+            {rivalryList.map(r=><tr data-games={r.games} data-difference={Math.abs(r.wins[0]-r.wins[1])/r.games} hidden={r.games<3}><td class="intel-team">{r.names[0]}</td><td class:list={["intel-num",{"intel-win":r.wins[0]>r.wins[1]}]}>{r.wins[0]}</td><td class:list={["intel-num",{"intel-win":r.wins[1]>r.wins[0]}]}>{r.wins[1]}</td><td class="intel-team">{r.names[1]}</td><td class="intel-num">{r.games}</td></tr>)}
+          </tbody></table>
+        </div>
+        <p class="intel-count" id="intel-rival-count" aria-live="polite">{rivalryList.filter(r=>r.games>=3).length} rivalidades con al menos 3 duelos.</p>
+      </div>
+      <div class="intel-panel intel-spaced"><h3>Dominio histórico</h3><p class="intel-count">Mayor porcentaje de victorias frente a un rival · mínimo 3 encuentros.</p><div class="intel-list">
+        {dominant.length?dominant.slice(0,6).map(r=><div class="intel-list-item"><strong>{r.winner} vs. {r.loser}</strong><span class="intel-win">{r.victories}–{r.defeats} · {pct(rate(r.victories,r.games))}</span></div>):<p class="intel-caption">Sin suficientes encuentros.</p>}
+      </div></div>
+    </section>
+
+    <section class="intel-section" id="rachas">
+      <div class="intel-section-head"><div><h2>Rachas y forma reciente</h2><p>La secuencia sigue el orden de las apariciones de cada jugador, de izquierda a derecha.</p></div></div>
+      <div class="intel-panel">
+        <div class="intel-table-wrap"><table class="intel-table" style="min-width:650px"><thead><tr><th>Jugador</th><th class="intel-num">PJ</th><th class="intel-num">V–D</th><th class="intel-num">Victoria %</th><th>Últimas 5</th><th>Racha actual</th><th class="intel-num">Máx. V / D</th></tr></thead>
+          <tbody>{[...players].sort((a,b)=>b.current*(b.currentWon?1:-1)-a.current*(a.currentWon?1:-1)||b.wins-a.wins).map(p=><tr>
+            <td class="intel-team">{p.name}</td><td class="intel-num">{p.games}</td><td class="intel-num">{p.wins}–{p.losses}</td><td class="intel-num">{pct(rate(p.wins,p.games))}</td>
+            <td><div class="intel-form">{p.results.slice(-5).map(r=><span class:list={["intel-result",{loss:!r.won}]} title={`Partida #${r.id}: ${r.won?"Victoria":"Derrota"}`}>{r.won?"V":"D"}</span>)}</div></td>
+            <td class={p.currentWon?"intel-win":"intel-loss"}>{p.current} {p.currentWon?"V":"D"}</td><td class="intel-num">{p.bestWin} / {p.bestLoss}</td></tr>)}</tbody>
+        </table></div>
+        <p class="intel-count">Mayor racha de victorias: {maxHistorical || "—"} · Mayor racha de derrotas: {maxLoss || "—"}.</p>
+      </div>
+    </section>
+
+    <section class="intel-section" id="premios">
+      <div class="intel-section-head"><div><h2>Récords y reconocimientos</h2><p>Distinciones calculadas a partir del historial; se muestran los empates.</p></div></div>
+      <div class="intel-awards">
+        {awards.map(a=><article class="intel-award"><svg class="intel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[a.icon]}/></svg><div><strong>{a.title}</strong><p>{a.names}</p><small>{a.detail}</small></div></article>)}
+      </div>
+      <div class="intel-panel intel-spaced" style="margin-top:12px">
+        <h3>Exploración individual</h3><p class="intel-count">Diversidad de compañeros y rivales, primera victoria y abandonos registrados.</p>
+        <div class="intel-table-wrap"><table class="intel-table"><thead><tr><th>Jugador</th><th class="intel-num">Aliados</th><th class="intel-num">Rivales</th><th class="intel-num">Primera V</th><th class="intel-num">Abandonos</th></tr></thead><tbody>{players.map(p=><tr><td class="intel-team">{p.name}</td><td class="intel-num">{p.mates}</td><td class="intel-num">{p.opponents}</td><td class="intel-num">{p.firstWin===null?"—":`#${p.firstWin}`}</td><td class="intel-num">{p.abandonment}</td></tr>)}</tbody></table></div>
+      </div>
+    </section>
+
+    <section class="intel-section" id="comparador">
+      <div class="intel-section-head"><div><h2>Comparador de jugadores</h2><p>Selecciona dos jugadores para ver su rendimiento como compañeros, rivales y por separado.</p></div></div>
+      <div class="intel-panel">
+        {players.length>=2?<div>
+          <div class="intel-controls">
+            <label>Jugador A<select id="intel-a">{players.map((p,i)=><option value={p.name} selected={i===0}>{p.name}</option>)}</select></label>
+            <label>Jugador B<select id="intel-b">{players.map((p,i)=><option value={p.name} selected={i===1}>{p.name}</option>)}</select></label>
+          </div>
+          <div id="intel-compare-result" aria-live="polite"><p class="intel-caption">Cargando comparación.</p></div>
+        </div>:<p class="intel-caption">Registra al menos dos jugadores para activar el comparador.</p>}
+        <p class="intel-notice">Las diferencias de rendimiento con y sin un compañero son descriptivas, no demuestran causalidad. Las muestras pequeñas pueden producir porcentajes extremos.</p>
+      </div>
+    </section>
+    <p class="intel-notice">Metodología: se incluyen todas las partidas registradas, incluso las que presentan un abandono, respetando sus ganadores y perdedores. Los identificadores ordenan cronológicamente las partidas. PJ: partidas jugadas; V: victorias; D: derrotas. Los porcentajes se calculan sobre los encuentros correspondientes y no sobre el Elo.</p>
+    <footer class="intel-foot"><span>LA LIGA DEL LEFSITO // L4D2</span><span>INTEL · {history.length} PARTIDAS ANALIZADAS</span></footer>
+  </main>
+  <script type="application/json" id="intel-data" is:inline set:html={data}></script>
+  <script is:inline>
+    (() => {
+      const initialize = () => {
+        const root = document.querySelector("#liga-intel");
+        const source = document.querySelector("#intel-data");
+        if (!root || !source || root.dataset.initialized) return;
+        root.dataset.initialized = "1";
+        const data = JSON.parse(source.textContent || "{}");
+        const el = id => document.getElementById(id);
+        const fmt = n => n.toLocaleString("es-PE", {maximumFractionDigits:1}) + "%";
+        const wr = (w,n) => n ? 100*w/n : 0;
+        const record = (w,n) => n ? w+" V · "+(n-w)+" D · "+fmt(wr(w,n)) : "Sin partidas";
+        const samePair = (x,a,b) => x.names.includes(a)&&x.names.includes(b);
+        const group = el("intel-group"), minimum = el("intel-min"), sort = el("intel-sort"), tbody = el("intel-combos");
+        const rows = Array.from(tbody.rows);
+        const updateCombos = () => {
+          const size=Number(group.value), min=Number(minimum.value), order=sort.value;
+          const n = row=>Number(row.dataset.games), w = row=>Number(row.dataset.wins), r=row=>wr(w(row),n(row));
+          const ordered=rows.slice().sort((a,b)=>{
+            const diff=order==="games"?n(b)-n(a):order==="wins"?w(b)-w(a):order==="worst"?r(a)-r(b):r(b)-r(a);
+            return diff || n(b)-n(a) || a.dataset.name.localeCompare(b.dataset.name,"es");
+          });
+          let shown=0;
+          ordered.forEach(row=>{
+            row.hidden=Number(row.dataset.size)!==size||n(row)<min;
+            if(!row.hidden)shown++;
+            tbody.append(row);
+          });
+          el("intel-combo-count").textContent=shown?shown+" combinaciones con al menos "+min+" partida(s).":"No hay combinaciones que cumplan este filtro.";
+        };
+        [group,minimum,sort].forEach(node=>node.addEventListener("change",updateCombos)); updateCombos();
+        const rivalBody=el("intel-rivals"), rivalRows=Array.from(rivalBody.rows), rivalMin=el("intel-rival-min"), rivalSort=el("intel-rival-sort");
+        const updateRivals=()=>{
+          const min=Number(rivalMin.value), order=rivalSort.value;
+          let shown=0;
+          rivalRows.slice().sort((a,b)=>{
+            const ag=Number(a.dataset.games),bg=Number(b.dataset.games),ad=Number(a.dataset.difference),bd=Number(b.dataset.difference);
+            return (order==="dominance"?bd-ad:order==="balanced"?ad-bd:bg-ag)||bg-ag;
+          }).forEach(row=>{row.hidden=Number(row.dataset.games)<min;if(!row.hidden)shown++;rivalBody.append(row);});
+          el("intel-rival-count").textContent=shown?shown+" rivalidades con al menos "+min+" duelo(s).":"No hay rivalidades que cumplan este filtro.";
+        };
+        [rivalMin,rivalSort].forEach(node=>node.addEventListener("change",updateRivals));updateRivals();
+        const aSelect=el("intel-a"), bSelect=el("intel-b"), compare=el("intel-compare-result");
+        const node=(tag,txt,cls)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==null)e.textContent=txt;return e;};
+        const updateCompare=()=>{
+          if(!aSelect||!bSelect||!compare)return;
+          const a=aSelect.value,b=bSelect.value;
+          compare.replaceChildren();
+          if(a===b){compare.append(node("p","Selecciona dos jugadores diferentes.","intel-notice"));return;}
+          const pa=data.players.find(p=>p.name===a),pb=data.players.find(p=>p.name===b);
+          if(!pa||!pb)return;
+          const d=data.duos.find(x=>samePair(x,a,b)),r=data.rivalries.find(x=>samePair(x,a,b));
+          const grid=node("div",null,"intel-compare");
+          const card=(title,score,description)=>{const c=node("article",null);c.append(node("h3",title),node("div",score,"intel-score"),node("p",description));grid.append(c);};
+          card("Como compañeros",d?fmt(wr(d.wins,d.games)):"—",d?record(d.wins,d.games)+" · Partidas: "+d.ids.map(i=>"#"+i).join(", "):"Nunca han jugado juntos.");
+          const aw=r?r.wins[r.names.indexOf(a)]:0,bw=r?r.wins[r.names.indexOf(b)]:0;
+          card("Como rivales",r?aw+" – "+bw:"—",r?a+": "+aw+" V · "+b+": "+bw+" V · Partidas: "+r.ids.map(i=>"#"+i).join(", "):"Nunca se han enfrentado.");
+          const dependency=(player,other)=>{
+            const withOther=player.results.filter(x=>x.mates.includes(other)),without=player.results.filter(x=>!x.mates.includes(other));
+            const w1=withOther.filter(x=>x.won).length,w2=without.filter(x=>x.won).length;
+            const delta=wr(w1,withOther.length)-wr(w2,without.length);
+            const value=withOther.length&&without.length?(delta>0?"+":"")+delta.toLocaleString("es-PE",{maximumFractionDigits:1})+" pp":"—";
+            card(player.name+" con y sin "+other,value,"Con: "+record(w1,withOther.length)+" | Sin: "+record(w2,without.length));
+          };
+          dependency(pa,b);dependency(pb,a);compare.append(grid);
+        };
+        if(aSelect&&bSelect){[aSelect,bSelect].forEach(s=>s.addEventListener("change",updateCompare));updateCompare();}
+        root.querySelectorAll("[data-pair-a]").forEach(button=>button.addEventListener("click",()=>{
+          const a=button.dataset.pairA,b=button.dataset.pairB,d=data.duos.find(x=>samePair(x,a,b));
+          if(!d)return;
+          root.querySelectorAll("[data-pair-a]").forEach(cell=>cell.setAttribute("aria-pressed",String(samePair({names:[cell.dataset.pairA,cell.dataset.pairB]},a,b))));
+          el("intel-matrix-detail").textContent=a+" + "+b+": "+record(d.wins,d.games)+". Partidas: "+d.ids.map(i=>"#"+i).join(", ")+".";
+          if(aSelect&&bSelect){aSelect.value=a;bSelect.value=b;updateCompare();}
+        }));
+      };
+      initialize();
+      if(!window.__ligaIntelListener){window.__ligaIntelListener=true;document.addEventListener("astro:page-load",initialize);}
+    })();
+  </script>
+</body>
+</html>
