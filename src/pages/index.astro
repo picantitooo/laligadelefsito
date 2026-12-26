@@ -20,7 +20,7 @@ const assetUrl = (path: string) => {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14160e" />
+    <meta name="theme-color" content="#0b141e" />
     <meta name="description" content="La Liga del Lefsito — Clasificación competitiva de Left 4 Dead 2." />
     <title>La Liga del Lefsito | L4D2</title>
     <link rel="icon" type="image/svg+xml" href={assetUrl("favicon.svg")} />
@@ -35,17 +35,17 @@ const assetUrl = (path: string) => {
     <style is:inline>
       /* VARIABLES */
       html.leaderboard-page {
-        --background: #14160e;
-        --surface: #1c2015;
-        --surface-alt: #22271a;
-        --border: #45482b;
-        --accent: #d7bd36;
-        --accent-light: #e8d36a;
-        --accent-muted: #b0a45d;
-        --text: #e6e4d2;
-        --muted: #aaa991;
-        --wins: #b5cb89;
-        --losses: #d39a83;
+        --background: #0b141e;
+        --surface: #101e2b;
+        --surface-alt: #172a39;
+        --border: #304b60;
+        --accent: #78bce5;
+        --accent-light: #b8e4ff;
+        --accent-muted: #83aec8;
+        --text: #e9eef0;
+        --muted: #9eafbe;
+        --wins: #9ed9b5;
+        --losses: #ef9295;
         --display-font: "Anton", Impact, sans-serif;
         --heading-font: "Barlow Condensed", sans-serif;
         --mono-font: "DM Mono", monospace;
@@ -61,7 +61,7 @@ const assetUrl = (path: string) => {
       html.leaderboard-page, html.leaderboard-page *, html.leaderboard-page *::before, html.leaderboard-page *::after { box-sizing: border-box; }
       html.leaderboard-page, html.leaderboard-page body { margin: 0; padding: 0; width: 100%; min-height: 100%; }
       html.leaderboard-page body { min-height: 100vh; min-height: 100dvh; isolation: isolate; }
-      html.leaderboard-page ::selection { background: var(--accent); color: #15160c; }
+      html.leaderboard-page ::selection { background: var(--accent); color: #09151e; }
       html.leaderboard-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
       html.leaderboard-page .sr-only {
         position: absolute;
@@ -76,9 +76,9 @@ const assetUrl = (path: string) => {
       }
       html.leaderboard-page .background {
         background:
-          radial-gradient(ellipse at 50% -15%, #62572a 0%, transparent 55%),
-          radial-gradient(ellipse at 100% 30%, #343b21 0%, transparent 45%),
-          linear-gradient(160deg, #2d3020, #1b1e13 45%, #10130c 100%);
+          radial-gradient(ellipse at 50% -15%, #234961 0%, transparent 55%),
+          radial-gradient(ellipse at 100% 30%, #183448 0%, transparent 45%),
+          linear-gradient(160deg, #172b3a, #0e1c29 45%, #071019 100%);
       }
       html.leaderboard-page .grain {
         opacity: 0.16;
@@ -95,8 +95,8 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .shell > .hero-banner {
         position: relative; display: block;
         width: 100%; max-width: 100%; margin: 0; padding: 0;
-        overflow: hidden; background: #242619;
-        border: 1px solid #5c542e; border-bottom: 0;
+        overflow: hidden; background: #132331;
+        border: 1px solid #35566d; border-bottom: 0;
         box-shadow: 0 18px 65px #0005;
       }
       html.leaderboard-page .hero-banner > .hero-image {
@@ -107,13 +107,13 @@ const assetUrl = (path: string) => {
       /* LEADERBOARD */
       html.leaderboard-page .shell > .leaderboard {
         position: relative; width: 100%; min-width: 0; margin: 0;
-        background: #191d13; border: 1px solid var(--border);
+        background: #101e2a; border: 1px solid var(--border);
         border-top: 0; box-shadow: 0 24px 70px #0005;
       }
       html.leaderboard-page .board-heading {
         display: flex; align-items: center; justify-content: space-between;
         gap: 20px; padding: 24px 26px;
-        background: linear-gradient(110deg, #292c1b, #1c2015 65%);
+        background: linear-gradient(110deg, #1b3041, #101e2b 65%);
       }
       html.leaderboard-page .board-title { min-width: 0; }
       html.leaderboard-page .board-kicker {
@@ -123,7 +123,7 @@ const assetUrl = (path: string) => {
       }
       html.leaderboard-page .indicator {
         display: inline-block; width: 6px; height: 6px;
-        background: var(--accent); box-shadow: 0 0 9px #d7bd3650;
+        background: var(--accent); box-shadow: 0 0 9px #78bce550;
       }
       html.leaderboard-page #leaderboard-title {
         margin: 0; font: 800 39px/1 var(--heading-font);
@@ -132,7 +132,7 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .board-description { margin: 7px 0 0; font-size: 11px; color: var(--muted); }
       html.leaderboard-page .ranking-system {
         display: flex; align-items: center; gap: 11px; flex-shrink: 0;
-        padding: 10px 13px; border: 1px solid #6e643944; background: #d7bd3608;
+        padding: 10px 13px; border: 1px solid #47728f44; background: #78bce508;
       }
       html.leaderboard-page .ranking-system-icon { display: grid; place-items: center; color: var(--accent); }
       html.leaderboard-page .ranking-system-copy { display: flex; flex-direction: column; gap: 4px; }
@@ -145,11 +145,11 @@ const assetUrl = (path: string) => {
       /* TABLA */
       html.leaderboard-page .table-scroll { width: 100%; max-width: 100%; overflow-x: auto; }
       html.leaderboard-page .ranking-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-      html.leaderboard-page .ranking-table thead { background: #30331f; }
+      html.leaderboard-page .ranking-table thead { background: #20374a; }
       html.leaderboard-page .ranking-table th {
         height: 43px; padding: 0 10px; text-align: center;
-        font: 500 10px var(--mono-font); letter-spacing: 0.8px; color: #b5b49a;
-        border-top: 1px solid #4b4d30; border-bottom: 1px solid #4b4d30;
+        font: 500 10px var(--mono-font); letter-spacing: 0.8px; color: #a6bcca;
+        border-top: 1px solid #304c62; border-bottom: 1px solid #304c62;
       }
       html.leaderboard-page .ranking-table .position-heading { width: 76px; }
       html.leaderboard-page .ranking-table .name-heading { text-align: left; }
@@ -157,23 +157,23 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .ranking-table .rate-heading { width: 150px; padding-right: 24px; text-align: right; }
       html.leaderboard-page .ranking-table .rating-heading {
         width: 145px; padding-right: 26px; text-align: right;
-        color: var(--accent-light); background: #d7bd3608; border-left: 1px solid #ffffff08;
+        color: var(--accent-light); background: #78bce508; border-left: 1px solid #ffffff08;
       }
       html.leaderboard-page .rating-label { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; }
       html.leaderboard-page .mobile-label { display: none; }
 
       /* FILAS */
-      html.leaderboard-page .player-row { background: #1f2418; transition: background 150ms ease; }
-      html.leaderboard-page .player-row:nth-child(even) { background: #1a1e14; }
-      html.leaderboard-page .player-row:hover { background: #2d3220; }
+      html.leaderboard-page .player-row { background: #111e27; transition: background 150ms ease; }
+      html.leaderboard-page .player-row:nth-child(even) { background: #0e1921; }
+      html.leaderboard-page .player-row:hover { background: #172935; }
       html.leaderboard-page .ranking-table td {
-        height: 88px; padding: 13px 10px; border-bottom: 1px solid #363b26; vertical-align: middle;
+        height: 88px; padding: 13px 10px; border-bottom: 1px solid #1b303f; vertical-align: middle;
       }
       html.leaderboard-page .player-row:last-child td { border-bottom: 0; }
       html.leaderboard-page .position-cell { position: relative; text-align: center; }
       html.leaderboard-page .rank {
         font-family: var(--display-font); font-size: 29px; line-height: 1;
-        color: #90967b; letter-spacing: -0.5px;
+        color: #7394ab; letter-spacing: -0.5px;
       }
 
       /* JUGADOR */
@@ -181,12 +181,12 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .avatar {
         position: relative; width: 46px; height: 46px; flex-shrink: 0;
         display: grid; place-items: center; overflow: hidden;
-        background: linear-gradient(145deg, #39452c, #20271a);
-        background: linear-gradient(145deg, color-mix(in srgb, var(--player-color, #777d48), #313e22 65%), #20271a);
-        border: 1px solid #566146;
-        border-color: color-mix(in srgb, var(--player-color, #777d48), #566146 55%);
-        box-shadow: inset 0 0 0 3px #10160f60, 2px 2px 0 #0003;
-        font: 800 19px var(--heading-font); color: #e2e9cf;
+        background: linear-gradient(145deg, #20384a, #12202a);
+        background: linear-gradient(145deg, color-mix(in srgb, var(--player-color, #4a677b), #1b303e 65%), #12202a);
+        border: 1px solid #325975;
+        border-color: color-mix(in srgb, var(--player-color, #4a677b), #325975 55%);
+        box-shadow: inset 0 0 0 3px #0b131960, 2px 2px 0 #0003;
+        font: 800 19px var(--heading-font); color: #dde5ec;
       }
       html.leaderboard-page .avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
       html.leaderboard-page .avatar::after {
@@ -209,14 +209,14 @@ const assetUrl = (path: string) => {
       }
       html.leaderboard-page .leader-tag {
         font: 500 8px/1 var(--mono-font); color: var(--accent-light);
-        letter-spacing: 0.5px; padding: 3px 5px; background: #d7bd3612; border: 1px solid #d7bd3633;
+        letter-spacing: 0.5px; padding: 3px 5px; background: #78bce512; border: 1px solid #78bce533;
       }
 
       /* RESULTADOS RECIENTES */
       html.leaderboard-page .recent-results { display: flex; align-items: center; gap: 3px; margin-top: 2px; }
       html.leaderboard-page .result-dot { width: 15px; height: 15px; display: grid; place-items: center; font: 500 8px var(--mono-font); }
-      html.leaderboard-page .result-win { color: #c5d9a1; background: #526b353d; border: 1px solid #758b4555; }
-      html.leaderboard-page .result-loss { color: #dfa08a; background: #864e3933; border: 1px solid #a05e414f; }
+      html.leaderboard-page .result-win { color: #b8e5c6; background: #315d493d; border: 1px solid #51856055; }
+      html.leaderboard-page .result-loss { color: #f5a1a2; background: #783a4933; border: 1px solid #b15a654f; }
       html.leaderboard-page .number { text-align: center; font: 500 17px var(--mono-font); font-variant-numeric: tabular-nums; }
       html.leaderboard-page .wins { color: var(--wins); }
       html.leaderboard-page .losses { color: var(--losses); }
@@ -225,66 +225,66 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .ranking-table .rate-cell { padding-right: 24px; text-align: right; }
       html.leaderboard-page .rate-value {
         font: 700 26px/1 var(--heading-font); letter-spacing: 0.3px;
-        color: #d4d8ba; font-variant-numeric: tabular-nums;
+        color: #c4d3de; font-variant-numeric: tabular-nums;
       }
       html.leaderboard-page .rate-value small { font-size: 13px; margin-left: 2px; color: var(--muted); }
-      html.leaderboard-page .rate-track { width: 100%; max-width: 95px; height: 4px; margin: 9px 0 0 auto; background: #3b422b; overflow: hidden; }
-      html.leaderboard-page .rate-track > span { display: block; height: 100%; background: linear-gradient(90deg, #747e40, #a7ad68); }
+      html.leaderboard-page .rate-track { width: 100%; max-width: 95px; height: 4px; margin: 9px 0 0 auto; background: #1e3647; overflow: hidden; }
+      html.leaderboard-page .rate-track > span { display: block; height: 100%; background: linear-gradient(90deg, #476377, #7696ad); }
 
       /* ELO INDIVIDUAL */
       html.leaderboard-page .ranking-table .rating-cell {
-        padding-right: 26px; text-align: right; border-left: 1px solid #ffffff08; background: #d7bd3605;
+        padding-right: 26px; text-align: right; border-left: 1px solid #ffffff08; background: #78bce505;
       }
       html.leaderboard-page .rating-value {
-        display: block; font: 800 34px/1 var(--heading-font); color: #dfe1c9;
+        display: block; font: 800 34px/1 var(--heading-font); color: #d4dfe7;
         letter-spacing: 0.5px; font-variant-numeric: tabular-nums;
       }
       html.leaderboard-page .rating-change { display: block; margin-top: 5px; font: 500 10px var(--mono-font); color: var(--muted); white-space: nowrap; }
       html.leaderboard-page .rating-change.positive { color: var(--wins); }
       html.leaderboard-page .rating-change.negative { color: var(--losses); }
-      html.leaderboard-page .rating-change.initial { font-size: 8px; letter-spacing: 0.6px; color: #a3a58b; }
+      html.leaderboard-page .rating-change.initial { font-size: 8px; letter-spacing: 0.6px; color: #87a3b7; }
       html.leaderboard-page .provisional-tag { display: block; margin-top: 5px; font: 7px var(--mono-font); color: var(--muted); }
 
       /* PRIMER PUESTO */
-      html.leaderboard-page .player-row.champion { background: linear-gradient(90deg, #474326, #33351e 60%, #2a2e1b); }
-      html.leaderboard-page .player-row.champion:hover { background: linear-gradient(90deg, #534c29, #383b21); }
+      html.leaderboard-page .player-row.champion { background: linear-gradient(90deg, #24465c, #20394b 60%, #172b39); }
+      html.leaderboard-page .player-row.champion:hover { background: linear-gradient(90deg, #2b526b, #244155); }
       html.leaderboard-page .champion .position-cell::before {
         content: ""; position: absolute; top: 0; bottom: 0; left: 0;
-        width: 4px; background: var(--accent); box-shadow: 0 0 12px #d7bd3640;
+        width: 4px; background: var(--accent); box-shadow: 0 0 12px #78bce540;
       }
       html.leaderboard-page .champion .rank { color: var(--accent); font-size: 35px; }
-      html.leaderboard-page .champion .avatar { border-color: #bca64b; }
+      html.leaderboard-page .champion .avatar { border-color: #76b9e4; }
       html.leaderboard-page .champion .player-name, html.leaderboard-page .champion .rating-value { color: var(--accent-light); }
-      html.leaderboard-page .champion .rating-cell { background: #d7bd3609; }
-      html.leaderboard-page .champion .rate-track > span { background: linear-gradient(90deg, #9e8727, #e7cd4c); }
-      html.leaderboard-page .second-place .rank { color: #c5c7b4; }
-      html.leaderboard-page .third-place .rank { color: #bda17d; }
+      html.leaderboard-page .champion .rating-cell { background: #78bce509; }
+      html.leaderboard-page .champion .rate-track > span { background: linear-gradient(90deg, #397daf, #92d6ff); }
+      html.leaderboard-page .second-place .rank { color: #c5d2df; }
+      html.leaderboard-page .third-place .rank { color: #c6a384; }
       html.leaderboard-page .ranking-table .empty-state { padding: 45px 20px; text-align: center; color: var(--muted); font: 11px var(--mono-font); letter-spacing: 1px; }
 
       /* PIE DEL LEADERBOARD */
       html.leaderboard-page .board-footer {
         display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
         gap: 8px; padding: 15px 26px; font: 9px var(--mono-font); color: var(--muted);
-        letter-spacing: 0.5px; border-top: 1px solid var(--border); background: #171b11;
+        letter-spacing: 0.5px; border-top: 1px solid var(--border); background: #0d1924;
       }
       html.leaderboard-page .board-footer-label { display: flex; align-items: center; gap: 7px; }
       html.leaderboard-page .footer-indicator { width: 5px; height: 5px; background: var(--accent); }
-      html.leaderboard-page .board-version { color: #969b7b; }
+      html.leaderboard-page .board-version { color: #8099ad; }
 
       /* INFORMACIÓN DESPLEGABLE */
-      html.leaderboard-page .ranking-info { margin-top: 15px; background: #1b2015; border: 1px solid #3d422c; }
+      html.leaderboard-page .ranking-info { margin-top: 15px; background: #0f1a23; border: 1px solid #1f3748; }
       html.leaderboard-page .ranking-info summary {
         display: flex; align-items: center; justify-content: space-between; gap: 12px;
         padding: 15px 18px; cursor: pointer; list-style: none; font-size: 12px;
-        color: #b5baa2; transition: background 150ms ease;
+        color: #a3b8c8; transition: background 150ms ease;
       }
-      html.leaderboard-page .ranking-info summary:hover { background: #262c1d; }
+      html.leaderboard-page .ranking-info summary:hover { background: #142430; }
       html.leaderboard-page .ranking-info summary::-webkit-details-marker { display: none; }
       html.leaderboard-page .info-title { display: flex; align-items: center; gap: 9px; }
       html.leaderboard-page .info-title svg { color: var(--accent-muted); flex-shrink: 0; }
       html.leaderboard-page .chevron { color: var(--muted); transition: transform 150ms ease; }
       html.leaderboard-page .ranking-info[open] .chevron { transform: rotate(180deg); }
-      html.leaderboard-page .ranking-info-content { padding: 0 18px 20px; color: #b9bba9; font-size: 12px; line-height: 1.8; }
+      html.leaderboard-page .ranking-info-content { padding: 0 18px 20px; color: #a8bccb; font-size: 12px; line-height: 1.8; }
       html.leaderboard-page .ranking-info-content > p { margin: 0 0 20px; }
       html.leaderboard-page .info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
       html.leaderboard-page .info-item { min-width: 0; padding: 16px; background: #ffffff03; border: 1px solid #ffffff0c; }
@@ -292,18 +292,18 @@ const assetUrl = (path: string) => {
       html.leaderboard-page .info-item p { margin: 8px 0 0; }
       html.leaderboard-page .info-item code {
         display: block; margin-top: 12px; padding: 9px 10px;
-        font: 10px/1.6 var(--mono-font); color: #d4d9bc; background: #11150e; overflow-wrap: anywhere;
+        font: 10px/1.6 var(--mono-font); color: #c6d4df; background: #0b1319; overflow-wrap: anywhere;
       }
       html.leaderboard-page .ranking-info-content .info-notice { margin: 18px 0 0; font-size: 10px; color: var(--muted); }
 
       /* CALIBRACIÓN Y FOOTER */
-      html.leaderboard-page .calibration-note { display: flex; align-items: flex-start; gap: 9px; margin: 15px 2px 0; color: #a8aa91; font-size: 10px; line-height: 1.7; }
+      html.leaderboard-page .calibration-note { display: flex; align-items: flex-start; gap: 9px; margin: 15px 2px 0; color: #8ea8bb; font-size: 10px; line-height: 1.7; }
       html.leaderboard-page .calibration-note p { margin: 0; }
       html.leaderboard-page .calibration-dot { width: 5px; height: 5px; flex-shrink: 0; margin-top: 6px; background: var(--accent-muted); }
       html.leaderboard-page .footer {
         display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 12px; margin: 25px 0; padding: 18px 0; border-top: 1px solid #b3aa6025;
-        font: 9px var(--mono-font); color: #999a7e; letter-spacing: 1.2px;
+        gap: 12px; margin: 25px 0; padding: 18px 0; border-top: 1px solid #6d9fbb25;
+        font: 9px var(--mono-font); color: #829bad; letter-spacing: 1.2px;
       }
       html.leaderboard-page .footer b { color: var(--accent); margin: 0 5px; }
 
@@ -408,7 +408,7 @@ const assetUrl = (path: string) => {
 
       <header class="hero-banner" transition:name="league-hero">
         <h1 class="sr-only">La Liga del Lefsito</h1>
-        <img src={assetUrl("images/nuevoleftsito.png")} alt="La Liga del Lefsito — Temporada 01" class="hero-image" loading="eager" fetchpriority="high" decoding="async" />
+        <img src={assetUrl("images/nuevoleftsito.png")} alt="La Liga del Lefsito — Temporada 02" class="hero-image" loading="eager" fetchpriority="high" decoding="async" />
       </header>
 
       <section class="leaderboard" aria-labelledby="leaderboard-title">

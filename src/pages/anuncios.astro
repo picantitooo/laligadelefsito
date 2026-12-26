@@ -15,23 +15,23 @@ const categories: Record<
 > = {
   reglamento: {
     label: "Reglamento",
-    color: "#d7bd36",
+    color: "#78bce5",
   },
   actualizacion: {
     label: "Actualización",
-    color: "#b5cb89",
+    color: "#9ed9b5",
   },
   evento: {
     label: "Evento",
-    color: "#9bbbd8",
+    color: "#c6b1ed",
   },
   comunicado: {
     label: "Comunicado",
-    color: "#b5b49a",
+    color: "#a6bcca",
   },
   resultados: {
     label: "Resultados",
-    color: "#d3ad83",
+    color: "#d8ad82",
   },
 };
 
@@ -67,7 +67,7 @@ function formatDate(date: string) {
       content="width=device-width, initial-scale=1"
     />
 
-    <meta name="theme-color" content="#14160e" />
+    <meta name="theme-color" content="#0b141e" />
 
     <meta
       name="description"
@@ -437,17 +437,17 @@ function formatDate(date: string) {
      ======================================== */
 
   :root {
-    --background: #14160e;
-    --surface: #1c2015;
-    --surface-alt: #22271a;
-    --border: #45482b;
+    --background: #0b141e;
+    --surface: #101e2b;
+    --surface-alt: #172a39;
+    --border: #304b60;
 
-    --accent: #d7bd36;
-    --accent-light: #e8d36a;
-    --accent-muted: #b0a45d;
+    --accent: #78bce5;
+    --accent-light: #b8e4ff;
+    --accent-muted: #83aec8;
 
-    --text: #e6e4d2;
-    --muted: #aaa991;
+    --text: #e9eef0;
+    --muted: #9eafbe;
 
     --display-font: "Anton", Impact, sans-serif;
     --heading-font: "Barlow Condensed", sans-serif;
@@ -485,7 +485,7 @@ function formatDate(date: string) {
 
   ::selection {
     background: var(--accent);
-    color: #15160c;
+    color: #09151e;
   }
 
   :focus-visible {
@@ -522,19 +522,19 @@ function formatDate(date: string) {
     background:
       radial-gradient(
         ellipse at 50% -15%,
-        #62572a 0%,
+        #234961 0%,
         transparent 55%
       ),
       radial-gradient(
         ellipse at 100% 30%,
-        #343b21 0%,
+        #183448 0%,
         transparent 45%
       ),
       linear-gradient(
         160deg,
-        #2d3020,
-        #1b1e13 45%,
-        #10130c 100%
+        #172b3a,
+        #0e1c29 45%,
+        #071019 100%
       );
   }
 
@@ -583,9 +583,9 @@ function formatDate(date: string) {
 
     overflow: hidden;
 
-    background: #242619;
+    background: #132331;
 
-    border: 1px solid #5c542e;
+    border: 1px solid #35566d;
     border-bottom: 0;
 
     box-shadow: 0 18px 65px #0005;
@@ -611,7 +611,7 @@ function formatDate(date: string) {
     width: 100%;
     min-width: 0;
 
-    background: #191d13;
+    background: #101e2a;
 
     border: 1px solid var(--border);
     border-top: 0;
@@ -629,8 +629,8 @@ function formatDate(date: string) {
 
     background: linear-gradient(
       110deg,
-      #292c1b,
-      #1c2015 65%
+      #1b3041,
+      #101e2b 65%
     );
 
     border-bottom: 1px solid var(--border);
@@ -657,8 +657,8 @@ function formatDate(date: string) {
     width: 6px;
     height: 6px;
 
-    background: #b5cb89;
-    box-shadow: 0 0 9px #b5cb8950;
+    background: #8cc9ef;
+    box-shadow: 0 0 9px #8cc9ef50;
   }
 
   h2 {
@@ -687,17 +687,17 @@ function formatDate(date: string) {
 
     padding: 10px 13px;
 
-    border: 1px solid #6e643944;
-    background: #d7bd3608;
+    border: 1px solid #47728f44;
+    background: #78bce508;
   }
 
   .status-dot {
     width: 7px;
     height: 7px;
 
-    background: #b5cb89;
+    background: #8cc9ef;
 
-    box-shadow: 0 0 12px #b5cb8955;
+    box-shadow: 0 0 12px #8cc9ef55;
   }
 
   .status-copy {
@@ -710,7 +710,7 @@ function formatDate(date: string) {
     font: 800 16px/1 var(--heading-font);
     letter-spacing: 0.7px;
 
-    color: #b5cb89;
+    color: #8cc9ef;
   }
 
   .status-copy > span {
@@ -731,7 +731,7 @@ function formatDate(date: string) {
     gap: 14px;
     padding: 22px 26px;
 
-    background: #171b11;
+    background: #0d1924;
   }
 
   .announcement {
@@ -742,11 +742,11 @@ function formatDate(date: string) {
 
     background: linear-gradient(
       115deg,
-      #252a1b,
-      #1d2216 70%
+      #13222d,
+      #101c24 70%
     );
 
-    border: 1px solid #3d442d;
+    border: 1px solid #20384a;
 
     transition:
       background 150ms ease,
@@ -754,17 +754,17 @@ function formatDate(date: string) {
   }
 
   .announcement:hover {
-    border-color: #626b44;
+    border-color: #355d7a;
   }
 
   .announcement.featured {
     background: linear-gradient(
       110deg,
-      #343a22,
-      #23291a 65%
+      #1a2e3c,
+      #13212c 65%
     );
 
-    border-color: #646e3c;
+    border-color: #335b77;
   }
 
   .announcement.featured::before {
@@ -777,8 +777,8 @@ function formatDate(date: string) {
 
     width: 3px;
 
-    background: #b5cb89;
-    box-shadow: 0 0 10px #b5cb8930;
+    background: #8cc9ef;
+    box-shadow: 0 0 10px #8cc9ef30;
   }
 
   /* ========================================
@@ -846,17 +846,17 @@ function formatDate(date: string) {
     font: 500 8px var(--mono-font);
     letter-spacing: 0.7px;
 
-    color: #a8af91;
+    color: #91abbd;
   }
 
   .featured-tag {
-    color: #b5cb89;
+    color: #8cc9ef;
   }
 
   .announcement-date {
     font: 10px var(--mono-font);
 
-    color: #a5a88e;
+    color: #8ba6b9;
 
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -873,13 +873,13 @@ function formatDate(date: string) {
     font: 700 31px/1.15 var(--heading-font);
     letter-spacing: 0.4px;
 
-    color: #e6e4d2;
+    color: #e9eef0;
 
     overflow-wrap: anywhere;
   }
 
   .featured .announcement-title {
-    color: #d5e4b8;
+    color: #c8e7fa;
   }
 
   .announcement-summary {
@@ -890,7 +890,7 @@ function formatDate(date: string) {
     font-size: 13px;
     line-height: 1.8;
 
-    color: #b5b9a3;
+    color: #a3b8c8;
 
     overflow-wrap: anywhere;
   }
@@ -904,7 +904,7 @@ function formatDate(date: string) {
 
     overflow: hidden;
 
-    background: #14160e;
+    background: #0b141e;
     border: 1px solid #ffffff12;
   }
 
@@ -933,10 +933,10 @@ function formatDate(date: string) {
 
     padding: 10px 12px;
 
-    background: #b5cb8908;
-    border: 1px solid #b5cb8930;
+    background: #8cc9ef08;
+    border: 1px solid #8cc9ef30;
 
-    color: #b5cb89;
+    color: #8cc9ef;
 
     font-size: 11px;
     font-weight: 600;
@@ -954,8 +954,8 @@ function formatDate(date: string) {
   }
 
   .announcement-details summary:hover {
-    background: #b5cb8916;
-    color: #dce9c4;
+    background: #8cc9ef16;
+    color: #d4e8f5;
   }
 
   .read-close {
@@ -982,13 +982,13 @@ function formatDate(date: string) {
     margin-top: 18px;
     padding: 18px 20px;
 
-    color: #c2c6b3;
+    color: #b4c7d5;
 
     font-size: 13px;
     line-height: 1.9;
 
-    background: #10150c66;
-    border-left: 2px solid #b5cb8955;
+    background: #0b131966;
+    border-left: 2px solid #8cc9ef55;
 
     overflow-wrap: anywhere;
   }
@@ -1016,7 +1016,7 @@ function formatDate(date: string) {
 
     border-top: 1px solid #ffffff0c;
 
-    color: #90977d;
+    color: #7595ac;
 
     font: 9px var(--mono-font);
     letter-spacing: 0.3px;
@@ -1034,9 +1034,9 @@ function formatDate(date: string) {
     padding: 65px 20px;
 
     text-align: center;
-    color: #929a77;
+    color: #7394ab;
 
-    border: 1px dashed #45482b;
+    border: 1px dashed #304b60;
   }
 
   .empty-state h3 {
@@ -1045,7 +1045,7 @@ function formatDate(date: string) {
     font: 700 27px var(--heading-font);
     letter-spacing: 1px;
 
-    color: #b5b49a;
+    color: #a6bcca;
   }
 
   .empty-state p {
@@ -1074,7 +1074,7 @@ function formatDate(date: string) {
     letter-spacing: 0.5px;
 
     border-top: 1px solid var(--border);
-    background: #171b11;
+    background: #0d1924;
   }
 
   .board-footer-label {
@@ -1087,11 +1087,11 @@ function formatDate(date: string) {
     width: 5px;
     height: 5px;
 
-    background: #b5cb89;
+    background: #8cc9ef;
   }
 
   .board-version {
-    color: #969b7b;
+    color: #8099ad;
   }
 
   /* ========================================
@@ -1109,10 +1109,10 @@ function formatDate(date: string) {
     margin: 25px 0;
     padding: 18px 0;
 
-    border-top: 1px solid #b3aa6025;
+    border-top: 1px solid #6d9fbb25;
 
     font: 9px var(--mono-font);
-    color: #999a7e;
+    color: #829bad;
 
     letter-spacing: 1.2px;
   }
