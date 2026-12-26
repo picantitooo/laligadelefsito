@@ -7,5 +7,9 @@ export type Match = {
 };
 
 export const matches: Match[] = [
-
+  {
+    id: 1,
+    winners: ["Pantera", "Gabriel", "Valcra", "Pol"],
+    losers: ["Pulse", "rek", "Fabri", "Piero"]
+  },
 ];
