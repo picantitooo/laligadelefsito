@@ -10,7 +10,7 @@ export type Player = {
 
 export const players: Player[] = [
   {
-    name: "Piero ⭐",
+    name: "Piero ★",
     wins: 0,
     losses: 0,
     initials: "PI",
